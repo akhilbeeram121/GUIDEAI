@@ -120,3 +120,54 @@ def test_cash_flow_for_a_new_business_has_zero_opening_cash(client, library):
     business_id = bakery_onboarded(client)["business"]["id"]
     flow = data(client.get(f"/api/businesses/{business_id}/cash-flow/"))
     assert flow["opening_cash"] == "0.00" and flow["closing_cash"] == "0.00"
+
+
+def _pdf_text(client, report_id: str) -> str:
+    import io
+
+    from pypdf import PdfReader
+
+    response = client.get(f"/api/reports/{report_id}/pdf/")
+    assert response.status_code == 200
+    content = b"".join(response.streaming_content) if hasattr(response, "streaming_content") else response.content
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+
+
+def test_pdf_contents_currency_labels_evidence_warnings_assumptions_and_roadmap(client, library):
+    business_id = bakery_onboarded(client)["business"]["id"]
+    for category, label, amount, product, unit in (
+        ("price", "Selling price", "40", "Bread", "per loaf"),
+        ("variable_cost", "Ingredients", "20", "Bread", "per loaf"),
+        ("volume", "Loaves per month", "1500", "Bread", "units per month"),
+        ("fixed_cost", "Rent & salaries", "25000", "", "per month"),
+        ("startup_cost", "Oven & deposit", "170000", "", "one time"),
+    ):
+        add_assumption(client, business_id, category, label, amount, product=product, unit=unit)
+    client.post(f"/api/businesses/{business_id}/competitors/", {"name": "Crumbs & Co", "location": "Vijayawada", "products": ["bread"]}, format="json")
+    search_module.set_test_search_provider(FakeSearch(BAKERY_SEARCH))
+    client.post(f"/api/businesses/{business_id}/analysis-runs/", {"goals": ["market", "competitors", "financials", "requirements", "roadmap"]}, format="json")
+    report = data(client.get(f"/api/businesses/{business_id}/reports/latest/"))
+    text = _pdf_text(client, report["id"])
+    for expected in (
+        "Sweet Crust Bakery — analysis report v1",
+        "Currency: INR",
+        "Rs. 2,00,000.00",  # budget, Indian grouping, one currency marker
+        "B2C — sells to individual consumers",  # labels, not internal keys
+        "Pre-launch — preparing to open",
+        "Rs. 20.00",
+        "Contribution per unit = Selling price",
+        "1,500 units per month",
+        "Rent & salaries",  # escaped text renders as typed
+        "Crumbs & Co",
+        "Mandatory — verified",
+        "fssai.gov.in",
+        "Roadmap (30/60/90 days)",
+        "Warnings and limitations",
+        "exceed the stated budget",
+        "Assumptions",
+        "Evidence",
+        "accessed",
+    ):
+        assert expected in text, expected
+    assert "INR INR" not in text and "phone_whatsapp" not in text
+    assert "■" not in text and "₹" not in text  # no missing-glyph boxes

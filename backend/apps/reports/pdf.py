@@ -20,7 +20,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from apps.common.money import format_money
+from apps.businesses.display import display_value
+from apps.common.money import MoneyError, format_money, format_quantity
 
 NAVY = colors.HexColor("#0A3D91")
 BLUE = colors.HexColor("#0078FF")
@@ -57,7 +58,27 @@ def _money(value: Any, currency: str) -> str:
         amount = Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError):
         return clean(value)
-    return clean(format_money(amount, currency, symbol=False))
+    return clean(format_money(amount, currency))
+
+
+def _quantity(value: Any) -> str:
+    try:
+        return clean(format_quantity(value))
+    except (MoneyError, InvalidOperation, TypeError, ValueError):
+        return clean(value)
+
+
+def _input_value(row: dict[str, Any], currency: str) -> str:
+    """Inputs keep their stored value; only the display is formatted (money, counts, percentages)."""
+    category = row.get("category") or ("volume" if str(row.get("label", "")).lower() == "units" else "money")
+    if category == "volume":
+        shown = _quantity(row.get("value"))
+    elif category == "wastage":
+        shown = f"{_quantity(row.get('value'))}%"
+    else:
+        shown = _money(row.get("value"), currency)
+    unit = row.get("unit") or ""
+    return f"{shown} {clean(unit)}".strip() if category != "wastage" else shown
 
 
 def _styles():
@@ -74,7 +95,7 @@ def _styles():
 
 
 def _table(rows: list[list[Any]], widths: list[float], styles) -> Table:
-    data = [[Paragraph(c if isinstance(c, str) else clean(c), styles["cell"]) for c in row] for row in rows]
+    data = [[Paragraph(clean(c), styles["cell"]) for c in row] for row in rows]
     table = Table(data, colWidths=widths, repeatRows=1)
     table.setStyle(
         TableStyle(
@@ -161,14 +182,14 @@ def render_report_pdf(report, workspace) -> bytes:
         budget = profile.get("budget", {})
         rows = [
             ["Field", "Value"],
-            ["Activity", f"{(cls.get('activity') or {}).get('primary') or 'unknown'} ({(cls.get('activity') or {}).get('detail') or '-'})"],
-            ["Business model", ", ".join(cls.get("business_models", [])) or "unknown"],
-            ["Revenue model", ", ".join(cls.get("revenue_models", [])) or "unknown"],
-            ["Sales channels", ", ".join(cls.get("sales_channels", [])) or "unknown"],
+            ["Activity", f"{display_value('activity.primary', (cls.get('activity') or {}).get('primary'))} ({(cls.get('activity') or {}).get('detail') or '-'})"],
+            ["Business model", display_value("business_models", cls.get("business_models") or None)],
+            ["Revenue model", display_value("revenue_models", cls.get("revenue_models") or None)],
+            ["Sales channels", display_value("sales_channels", cls.get("sales_channels") or None)],
             ["Products", ", ".join(profile.get("products", [])) or "unknown"],
             ["Location", ", ".join(filter(None, [location.get("city"), location.get("state"), location.get("country")])) or "unknown"],
-            ["Stage", profile.get("stage") or "unknown"],
-            ["Budget", f"{_money(budget.get('amount'), budget.get('currency') or currency)} {budget.get('currency') or ''}" if budget.get("amount") else "unknown"],
+            ["Stage", display_value("stage", profile.get("stage"))],
+            ["Budget", _money(budget.get("amount"), budget.get("currency") or currency) if budget.get("amount") else "unknown"],
             ["Target customers", ", ".join(profile.get("target_customers", [])) or "unknown"],
         ]
         story.append(_table(rows, [45 * mm, 135 * mm], styles))
@@ -195,7 +216,9 @@ def render_report_pdf(report, workspace) -> bytes:
     if competitors and competitors.get("comparison", {}).get("rows"):
         rows = [["Name", "Origin", "Products", "Pricing evidence", "Channels", "Sources"]]
         for row in competitors["comparison"]["rows"]:
-            rows.append([row["name"], row["origin"], row["products"], row["pricing"], row["channels"], refs(row.get("evidence_ids", [])) or "-"])
+            origin = {"discovered": "From sources", "user_added": "Added by you"}.get(row["origin"], row["origin"])
+            channels = [c.strip() for c in str(row.get("channels") or "").split(",") if c.strip() and c.strip() != "Unknown"]
+            rows.append([row["name"], origin, row["products"], row["pricing"], display_value("sales_channels", channels) if channels else "Unknown", refs(row.get("evidence_ids", [])) or "-"])
         story.append(_table(rows, [35 * mm, 20 * mm, 35 * mm, 35 * mm, 35 * mm, 20 * mm], styles))
     else:
         story.append(Paragraph("No competitor records are available in this report.", styles["body"]))
@@ -211,7 +234,7 @@ def render_report_pdf(report, workspace) -> bytes:
             for metric in product.get("metrics", {}).values():
                 value = metric.get("value")
                 if value is not None and metric["unit"] == "currency":
-                    shown = f"{_money(metric.get('exact_value'), currency)} {currency}"
+                    shown = _money(metric.get("exact_value"), currency)
                 elif value is not None and metric["unit"] == "ratio":
                     shown = f"{(Decimal(metric['exact_value']) * 100).quantize(Decimal('0.01'))}%"
                 elif value is not None and metric["unit"] == "percent":
@@ -224,13 +247,13 @@ def render_report_pdf(report, workspace) -> bytes:
                 story.append(Paragraph(clean(line), styles["body"]))
             for scenario in product.get("scenarios", []):
                 op = scenario["metrics"].get("operating_profit", {})
-                story.append(Paragraph(f"Scenario {clean(scenario['key'])}: {clean('; '.join(scenario['assumptions']))} -> operating profit {_money(op.get('exact_value'), currency)} {currency}", styles["small"]))
+                story.append(Paragraph(f"Scenario {clean(scenario['key'])}: {clean('; '.join(scenario['assumptions']))} -> operating profit {_money(op.get('exact_value'), currency)}", styles["small"]))
         inputs = financials.get("inputs_table", [])
         if inputs:
             story.append(Paragraph("Inputs and their sources", styles["h2"]))
             rows = [["Input", "Value", "Source"]]
             for row in inputs:
-                rows.append([f"{row.get('label')} {('(' + row['product'] + ')') if row.get('product') else ''}", f"{row.get('value')} {row.get('unit', '')}", row.get("source_type", "")])
+                rows.append([f"{row.get('label')} {('(' + row['product'] + ')') if row.get('product') else ''}", _input_value(row, currency), row.get("source_type", "")])
             story.append(_table(rows, [80 * mm, 50 * mm, 50 * mm], styles))
         if financials.get("disclaimer"):
             story.append(Paragraph(clean(financials["disclaimer"]), styles["small"]))

@@ -193,7 +193,7 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
     await page.goto(`${base}/tasks`);
     await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
     const first = page.getByRole("button", { name: /^Edit task / }).first();
-    const title = ((await first.getAttribute("aria-label")) ?? "").replace(/^Edit task /, "");
+    const title = (await first.getAttribute("data-task-title")) ?? "";
     await first.click();
     await page.locator("#t-status").selectOption("blocked");
     await page.getByRole("button", { name: "Save task" }).click();

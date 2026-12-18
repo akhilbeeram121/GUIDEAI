@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 export const PASSWORD = "Bakery#2026-e2e";
@@ -30,7 +31,7 @@ export async function capture(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}.png`), animations: "disabled" });
   if (original) await page.setViewportSize(original);
-  await style.evaluate((element) => element.remove());
+  await style.evaluate((element) => (element as HTMLStyleElement).remove());
 }
 
 export async function register(page: Page, email = uniqueEmail("owner"), name = "Asha Owner"): Promise<string> {
@@ -106,19 +107,19 @@ export async function apiRaw(page: Page, method: "GET" | "POST", apiPath: string
   return page.request.fetch(`/api${apiPath}`, { method, data, headers: method === "GET" ? {} : await csrfHeader(page) });
 }
 
+export const ALL_GOALS = ["market", "competitors", "financials", "requirements", "roadmap"];
+
 /**
- * Complete the bakery briefing through the API (the UI flow itself is covered by the journey spec).
- * Mirrors the backend test helper: three free-text answers, a quick-reply, then "Not sure" for the rest.
+ * Complete a briefing through the API (the UI flow itself is covered by the journey spec):
+ * free-text answers, optional quick replies, then "Not sure" for every remaining question.
  */
-export async function apiOnboardBakery(page: Page, name = "Sweet Crust Bakery", { confirm = true } = {}): Promise<string> {
+export async function apiOnboard(page: Page, name: string, messages: string[], { confirm = true, quickReplies = [] as object[] } = {}): Promise<string> {
   const business = await apiSend<{ id: string }>(page, "POST", "/businesses/", { name, currency: "INR", timezone: "Asia/Kolkata" });
   const conversation = (await apiGet(page, `/businesses/${business.id}/onboarding/`)).conversation.id;
   const say = (body: object) => apiSend(page, "POST", `/conversations/${conversation}/messages/`, { content: "", ...body });
-  await say({ content: BAKERY_FIRST_ANSWER });
-  await say({ content: "We are preparing to open next month. I want to check costs and licences before launch." });
-  await say({ content: "Families, students and office workers nearby. Walk-in shop sales and WhatsApp orders." });
-  await say({ answer: { field: "business_models", value: ["B2C"] } });
-  for (let guard = 0; guard < 16; guard++) {
+  for (const content of messages) await say({ content });
+  for (const answer of quickReplies) await say({ answer });
+  for (let guard = 0; guard < 20; guard++) {
     const state = await apiGet(page, `/businesses/${business.id}/onboarding/`);
     if (!state.next_question) break;
     await say({ action: "unknown" });
@@ -127,16 +128,86 @@ export async function apiOnboardBakery(page: Page, name = "Sweet Crust Bakery", 
   return business.id;
 }
 
+/** The Appendix A bakery, mirroring the backend test helper. */
+export async function apiOnboardBakery(page: Page, name = "Sweet Crust Bakery", { confirm = true } = {}): Promise<string> {
+  return apiOnboard(
+    page,
+    name,
+    [
+      BAKERY_FIRST_ANSWER,
+      "We are preparing to open next month. I want to check costs and licences before launch.",
+      "Families, students and office workers nearby. Walk-in shop sales and WhatsApp orders.",
+    ],
+    { confirm, quickReplies: [{ field: "business_models", value: ["B2C"] }] },
+  );
+}
+
+/** Start an analysis through the API and wait for the background worker to finish it. */
+export async function apiRunAnalysis(page: Page, businessId: string, goals = ALL_GOALS, question = ""): Promise<any> {
+  const run = await apiSend(page, "POST", `/businesses/${businessId}/analysis-runs/`, { goals, question }, { "Idempotency-Key": `e2e-${Date.now()}-${Math.random().toString(16).slice(2)}` });
+  return apiWaitForRun(page, run.id);
+}
+
+export async function apiWaitForRun(page: Page, runId: string, timeoutMs = 75_000): Promise<any> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const run = await apiGet(page, `/analysis-runs/${runId}/`);
+    if (!["queued", "running"].includes(run.status)) return run;
+    await page.waitForTimeout(400);
+  }
+  throw new Error(`Analysis run ${runId} did not finish within ${timeoutMs} ms`);
+}
+
+export async function apiCreateTask(page: Page, businessId: string, title: string, dependencyIds: string[] = []) {
+  return apiSend(page, "POST", `/businesses/${businessId}/tasks/`, {
+    title, status: "not_started", priority: "medium", phase: "unscheduled", dependency_ids: dependencyIds, blocked_reason: "", success_criteria: "", notes: "",
+  });
+}
+
+export async function setSearchOutage(page: Page, enabled: boolean) {
+  await apiSend(page, "POST", "/dev/search-failure/", { enabled });
+}
+
+/** Same date convention as the app's date inputs (UTC calendar date). */
+export function isoDate(offsetDays = 0): string {
+  const value = new Date();
+  value.setUTCDate(value.getUTCDate() + offsetDays);
+  return value.toISOString().slice(0, 10);
+}
+
+/** First day of a month relative to the current UTC month, as YYYY-MM-DD. */
+export function monthStart(offsetMonths: number, day = 1): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offsetMonths, day)).toISOString().slice(0, 10);
+}
+
+/** Wait until the page has its heading and no loading skeletons. */
+export async function waitForPage(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Loading|Checking your session/ })).toHaveCount(0);
+}
+
+/** WCAG 2.0/2.1 A and AA violations reported by axe-core, formatted for assertion messages. */
+export async function axeViolations(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return results.violations.map((v) => `${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join(" | ")}`);
+}
+
+export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+}
+
 export async function apiAddAssumption(page: Page, businessId: string, category: string, label: string, amount: string, product = "Bread", unit = "per loaf") {
   return apiSend(page, "POST", `/businesses/${businessId}/assumptions/`, { category, label, amount, product, unit, source_type: "user_provided" });
 }
 
-/** Bakery unit economics used across specs: ₹40 price, ₹20 cost, 1,500 loaves and ₹25,000 fixed costs a month. */
+/** Bakery inputs used across specs: ₹40 price, ₹20 cost, 1,500 loaves and ₹25,000 fixed costs a month, ₹1,70,000 startup costs. */
 export async function apiAddBakeryAssumptions(page: Page, businessId: string) {
   await apiAddAssumption(page, businessId, "price", "Loaf price", "40");
   await apiAddAssumption(page, businessId, "variable_cost", "Flour, butter and packaging", "20");
   await apiAddAssumption(page, businessId, "volume", "Loaves per month", "1500", "Bread", "units per month");
   await apiAddAssumption(page, businessId, "fixed_cost", "Rent, salaries and utilities", "25000", "", "per month");
+  await apiAddAssumption(page, businessId, "startup_cost", "Oven, renovation and deposit", "170000", "", "one time");
 }
 
 /** Start an analysis from the UI and wait until the run has finished. Returns the run id. */

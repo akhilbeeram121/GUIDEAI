@@ -71,7 +71,12 @@ if (-not $SkipE2E) {
 }
 
 Write-Host "`nSummary" -ForegroundColor Green
-$results | Format-Table -AutoSize | Out-String | Write-Host
+# Fixed-width lines instead of Format-Table, which drops columns when output is redirected.
+Write-Host ('{0,-42} {1,-6} {2,9}' -f 'Step', 'Result', 'Seconds')
+foreach ($result in $results) {
+    $colour = if ($result.Result -eq 'PASS') { 'Green' } else { 'Red' }
+    Write-Host ('{0,-42} {1,-6} {2,9}' -f $result.Step, $result.Result, $result.Seconds) -ForegroundColor $colour
+}
 $failed = @($results | Where-Object { $_.Result -eq 'FAIL' })
 if ($failed.Count -gt 0) {
     Write-Host "$($failed.Count) step(s) failed." -ForegroundColor Red

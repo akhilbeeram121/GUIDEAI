@@ -1,0 +1,50 @@
+# GuidAI owner-editable defaults.
+#
+# These values are deliberately kept outside application logic (PRD §30).
+# After changing a value, rerun the tests listed next to it.
+# Environment variables with the same meaning (see ENVIRONMENT_VARIABLES.md)
+# take precedence over this file.
+
+[run]
+# PRD §12.5 defaults. Tests: tests/test_orchestrator.py, tests/test_providers.py
+external_call_timeout_seconds = 30
+transient_retries = 1
+max_external_calls_per_run = 10
+parallel_modules = true
+
+[usage]
+# Token and API usage controls per user per UTC day. Tests: tests/test_providers.py
+daily_llm_calls_per_user = 200
+daily_search_calls_per_user = 100
+llm_max_output_tokens = 1800
+
+[forecast]
+# PRD §27.5 editable pilot thresholds. Tests: tests/test_forecasting.py
+min_consecutive_months = 12
+moving_average_window = 3
+backtest_months = 3
+
+[requirements]
+# Official records older than this are flagged for review before reuse (PRD §27.5.1).
+# Tests: tests/test_requirements.py, tests/test_notifications.py
+stale_after_days = 90
+
+[finance.scenarios]
+# Explicit scenario assumptions shown to the user (PRD §14.3).
+# Multipliers are applied to the user's own inputs. Tests: tests/test_finance_calculations.py
+conservative = { volume = 0.75, price = 1.0, variable_cost = 1.10, fixed_cost = 1.05 }
+moderate = { volume = 1.0, price = 1.0, variable_cost = 1.0, fixed_cost = 1.0 }
+optimistic = { volume = 1.20, price = 1.0, variable_cost = 0.95, fixed_cost = 1.0 }
+
+[finance.sensitivity]
+# One-at-a-time sensitivity step (fraction). Tests: tests/test_finance_calculations.py
+step = 0.10
+
+[finance.working_capital]
+# Months of fixed costs suggested as a cash reserve (labelled as an assumption).
+reserve_months = 3
+
+[defaults]
+currency = "INR"
+locale = "en-IN"
+timezone = "Asia/Kolkata"

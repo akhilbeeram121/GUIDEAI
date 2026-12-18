@@ -1,0 +1,13 @@
+# GuidAI backend runtime dependencies (pin ranges; exact versions locked in requirements.txt)
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.19
+drf-spectacular>=0.28,<0.31
+pydantic>=2.11,<3
+httpx>=0.28,<0.30
+reportlab>=4.4,<6
+cryptography>=45
+whitenoise>=6.9,<7
+psycopg[binary]>=3.2,<3.4
+dj-database-url>=2.3,<4
+tzdata>=2024.1
+gunicorn>=23 ; sys_platform != "win32"

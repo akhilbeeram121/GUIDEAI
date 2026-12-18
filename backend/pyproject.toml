@@ -1,0 +1,31 @@
+[project]
+name = "guidai-backend"
+version = "1.0.0"
+description = "GuidAI — AI-powered Business Intelligence & Execution Platform (Django API, agents, worker, scheduler)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: longer end-to-end API scenarios",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:reportlab.*",
+    "ignore:No directory at:UserWarning",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "B904"]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/management/*"]

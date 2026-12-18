@@ -47,7 +47,7 @@ such as Ollama or vLLM).
 
 | Variable | Default | Description |
 |---|---|---|
-| `GUIDAI_ENABLE_PAID_CALLS` | `false` | Master switch for LLM and search calls |
+| `GUIDAI_ENABLE_PAID_CALLS` | `false` | Main switch for LLM and search calls |
 | `GUIDAI_LLM_PROVIDER` | `none` | `none` or `openai_compatible` |
 | `GUIDAI_LLM_BASE_URL` | `https://api.openai.com/v1` | Chat-completions base URL |
 | `GUIDAI_LLM_API_KEY` / `GUIDAI_LLM_MODEL` | — | Key and model name |

@@ -137,7 +137,7 @@ export default function BusinessSettings() {
             <div className="space-y-4">
               {(
                 [
-                  ["in_app_enabled", "In-app notifications", "Master switch for this business."],
+                  ["in_app_enabled", "In-app notifications", "Turns all notifications for this business on or off."],
                   ["task_reminders", "Task reminders", "A daily digest of tasks due this week at your reminder time."],
                   ["review_reminders", "Review reminders", "Alerts when official requirement records are older than 90 days."],
                 ] as const

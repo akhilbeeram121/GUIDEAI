@@ -132,6 +132,9 @@ def handle_turn(conversation: Conversation, user, *, content: str, structured: d
                 metadata={"kind": "info", "question": pending or None, "progress": progress(facts, state)},
             )
             return _payload(conversation, None, reply, facts, state, workspace)
+        # The question on screen was never answered: un-mark it so it is asked again after the correction.
+        if pending.get("key") and pending["key"] != question["key"]:
+            state["asked"] = [key for key in state.get("asked", []) if key != pending["key"]]
         state["pending"] = question
         state.setdefault("history", []).append(question["key"])
         profile.onboarding_state = state

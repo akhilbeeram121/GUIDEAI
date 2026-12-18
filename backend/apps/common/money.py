@@ -81,3 +81,37 @@ def format_money(value: Decimal | None, currency: str = "INR", *, places: int = 
     body = integer + (f".{fraction}" if fraction else "")
     prefix = CURRENCY_SYMBOLS.get(currency, f"{currency} ") if symbol else f"{currency} "
     return f"-{prefix}{body}" if negative else f"{prefix}{body}"
+
+
+_IRREGULAR_PLURALS = {"loaf": "loaves", "leaf": "leaves", "knife": "knives", "life": "lives", "half": "halves", "shelf": "shelves", "person": "people", "child": "children"}
+_UNCOUNTABLE = {"kg", "g", "gm", "ml", "l", "litre", "liter", "sq ft", "sqft", "hour", "hr"}
+
+
+def pluralize(word: str) -> str:
+    """English plural for a unit label ("loaf" → "loaves", "box" → "boxes", "units" stays "units")."""
+    text = (word or "").strip()
+    lowered = text.lower()
+    if not text or lowered in _UNCOUNTABLE:
+        return text
+    if lowered in _IRREGULAR_PLURALS:
+        plural = _IRREGULAR_PLURALS[lowered]
+        return plural.capitalize() if text[:1].isupper() else plural
+    if lowered.endswith(("ss", "sh", "ch", "x", "z")):
+        return text + "es"
+    if lowered.endswith("s"):
+        return text
+    if lowered.endswith("y") and len(lowered) > 1 and lowered[-2] not in "aeiou":
+        return text[:-1] + "ies"
+    return text + "s"
+
+
+def format_quantity(value: Any, *, places: int = 2, indian: bool = True) -> str:
+    """Display a count without trailing zeros and with digit grouping (1500.0000 → "1,500")."""
+    number = to_decimal(value)
+    rounded = number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP).normalize()
+    negative = rounded < 0
+    text = format(abs(rounded), "f")
+    integer, _, fraction = text.partition(".")
+    integer = _group_indian(integer) if indian else f"{int(integer):,}"
+    body = integer + (f".{fraction}" if fraction else "")
+    return f"-{body}" if negative else body

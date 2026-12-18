@@ -163,9 +163,10 @@ function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={async () => {
-            await logout();
-            navigate("/login");
+          onSelect={() => {
+            // Leave the protected page before the session ends, so the sign-in page is not given it as "next".
+            navigate("/login", { replace: true, state: { signedOut: true } });
+            logout().catch(() => undefined);
           }}
         >
           <LogOut /> Sign out

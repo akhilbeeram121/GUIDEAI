@@ -54,9 +54,10 @@ export default function AccountPage() {
   const remove = useMutation({
     mutationFn: () => api("/account/delete/", { method: "POST", body: { password, confirm } }),
     onSuccess: async () => {
+      // Leave the protected page first so the sign-in redirect does not fire for a deleted account.
+      navigate("/", { replace: true });
       await logout().catch(() => undefined);
       toast.success("Your account and all business data were deleted.");
-      navigate("/", { replace: true });
     },
     onError: (e) => setDeleteError(e instanceof ApiError ? Object.values(e.fieldErrors())[0] ?? e.message : errorMessage(e)),
   });

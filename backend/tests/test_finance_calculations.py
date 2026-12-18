@@ -159,3 +159,15 @@ def test_indian_money_formatting():
     assert format_money(D("180000.5"), "INR") == "₹1,80,000.50"
     assert format_money(D("1234567"), "USD", places=0) == "$1,234,567"
     assert format_money(None, "INR") == "Unavailable"
+
+
+def test_unit_labels_and_quantities_read_naturally():
+    # Found in the end-to-end report: "Break-even loafs" and "At 1500.0000 loafs per month".
+    from apps.common.money import format_quantity, pluralize
+
+    assert [pluralize(w) for w in ("loaf", "box", "pastry", "cake", "units", "kg")] == ["loaves", "boxes", "pastries", "cakes", "units", "kg"]
+    assert format_quantity("1500.0000") == "1,500"
+    assert format_quantity("120000") == "1,20,000"
+    assert format_quantity("40.25") == "40.25"
+    result = compute_unit_economics(UnitEconomicsInputs(price=D("40"), variable_cost=D("20"), units=D("1500"), fixed_costs=D("25000"), unit_label="loaf"))
+    assert result.metrics["break_even_units"].label == "Break-even loaves"

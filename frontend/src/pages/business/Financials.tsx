@@ -25,12 +25,14 @@ import { ASSUMPTION_CATEGORIES, SOURCE_TYPE_LABELS } from "@/lib/labels";
 import type { Assumption, CashFlow, FinancialRecord, Metric } from "@/lib/types";
 import { useBusinessContext } from "./BusinessLayout";
 
+const toNumber = (v: string) => Number(v.replace(/,/g, ""));
+// Each refinement skips values an earlier rule already rejected, so the owner sees one clear message.
 const amount = z
   .string()
   .trim()
   .min(1, "Enter an amount.")
-  .refine((v) => !Number.isNaN(Number(v.replace(/,/g, ""))), "Enter a number.")
-  .refine((v) => Number(v.replace(/,/g, "")) >= 0, "Must not be negative.");
+  .refine((v) => v === "" || !Number.isNaN(toNumber(v)), "Enter a number.")
+  .refine((v) => v === "" || Number.isNaN(toNumber(v)) || toNumber(v) >= 0, "Must not be negative.");
 
 export const assumptionSchema = z.object({
   category: z.string().min(1),
@@ -43,7 +45,7 @@ export const assumptionSchema = z.object({
 
 export const recordSchema = z.object({
   kind: z.enum(["sale", "expense"]),
-  amount: amount.refine((v) => Number(v.replace(/,/g, "")) > 0, "Amount must be greater than zero."),
+  amount: amount.refine((v) => v === "" || Number.isNaN(toNumber(v)) || toNumber(v) < 0 || toNumber(v) > 0, "Amount must be greater than zero."),
   occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date."),
   settled: z.boolean(),
   nature: z.enum(["actual", "estimate"]),

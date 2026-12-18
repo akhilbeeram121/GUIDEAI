@@ -127,3 +127,22 @@ def test_confirm_creates_versions_and_keeps_history(client):
 def test_messages_are_persisted(client):
     result = bakery_onboarded(client, confirm=False)
     assert Message.objects.filter(conversation_id=result["conversation_id"], role="user").count() >= 5
+
+
+def test_back_requeues_the_unanswered_question(client):
+    # Found by the end-to-end briefing: after going back, the question that was on screen was skipped.
+    business = create_business(client)
+    conv = onboarding(client, business["id"])["conversation"]["id"]
+    say(client, conv, BAKERY_FIRST_ANSWER)
+    say(client, conv, "We are preparing to open next month. I want to check costs and licences before launch.")
+    say(client, conv, "Families, students and office workers nearby. Walk-in shop sales and WhatsApp orders.")
+    say(client, conv, "About 400 square feet")
+    say(client, conv, "", action="unknown")
+    on_screen = say(client, conv, "About 120 loaves a day")["next_question"]["key"]
+    back = say(client, conv, "", action="back")
+    assert back["next_question"]["key"] == "followup:capacity" and back["next_question"]["correction"] is True
+    corrected = say(client, conv, "About 150 loaves a day")
+    assert corrected["facts"]["capacity"]["value"] == "150 loaves a day"
+    assert corrected["next_question"]["key"] == on_screen
+    asked = Workspace.objects.get(id=business["id"]).profile.onboarding_state["asked"]
+    assert len(asked) == len(set(asked))

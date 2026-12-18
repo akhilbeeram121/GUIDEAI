@@ -13,7 +13,7 @@ from typing import Any
 from django.conf import settings
 
 from apps.agents.base_agent import AgentContext, AgentResult, BaseAgent, MissingInput
-from apps.common.money import format_money
+from apps.common.money import format_money, format_quantity, pluralize
 from apps.finance.calculations import (
     FORMULAS,
     FinanceInputError,
@@ -166,7 +166,7 @@ class FinancialFeasibilityAgent(BaseAgent):
                 missing_inputs.append(MissingInput(f"variable_cost:{name}", f"What is the variable cost per {unit} of {name}?", "Needed for contribution."))
             if entry["units"] is None:
                 missing_inputs.append(
-                    MissingInput(f"volume:{name}", f"How many {unit}s of {name} do you expect to sell per month?", "Revenue and break-even comparisons need expected volume.", blocks="section")
+                    MissingInput(f"volume:{name}", f"How many {pluralize(unit)} of {name} do you expect to sell per month?", "Revenue and break-even comparisons need expected volume.", blocks="section")
                 )
             output = {
                 "product": name,
@@ -254,7 +254,7 @@ class FinancialFeasibilityAgent(BaseAgent):
         if "revenue" in metrics and metrics["revenue"].get("status") == "ok":
             units = inputs.get("units")
             lines.append(
-                f"At {units} {unit}s per {PERIOD_LABEL.get(period, 'period')}, revenue is {format_money(Decimal(metrics['revenue']['exact_value']), currency)}"
+                f"At {format_quantity(units)} {pluralize(unit)} per {PERIOD_LABEL.get(period, 'period')}, revenue is {format_money(Decimal(metrics['revenue']['exact_value']), currency)}"
                 + (
                     f" and total contribution is {format_money(Decimal(metrics['total_contribution']['exact_value']), currency)}."
                     if "total_contribution" in metrics
@@ -271,7 +271,7 @@ class FinancialFeasibilityAgent(BaseAgent):
         beu = metrics.get("break_even_units")
         if beu:
             if beu.get("status") == "ok":
-                lines.append(f"Break-even: at least {beu['value']} {unit}s per {PERIOD_LABEL.get(period, 'period')} are needed to cover fixed costs.")
+                lines.append(f"Break-even: at least {format_quantity(beu['value'])} {pluralize(unit)} per {PERIOD_LABEL.get(period, 'period')} are needed to cover fixed costs.")
             else:
                 lines.append(f"Break-even: {beu.get('reason')}")
         return lines

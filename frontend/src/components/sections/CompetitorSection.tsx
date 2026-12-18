@@ -1,6 +1,6 @@
 import { Users } from "lucide-react";
 
-import { SourceChip } from "@/components/common/Evidence";
+import { DemoBadge, SourceChip } from "@/components/common/Evidence";
 import { Callout, EmptyState } from "@/components/common/States";
 import { Badge } from "@/components/ui/badge";
 import { Table, TD, TH, THead, TR } from "@/components/ui/misc";
@@ -36,6 +36,7 @@ export function CompetitorSection({ data, evidence, module }: { data: any; evide
                   <p className="font-semibold text-navy">{c.name}</p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     <Badge tone={c.origin === "user_added" ? "outline" : "info"}>{c.origin === "user_added" ? "Added by you" : "From sources"}</Badge>
+                    {(c.evidence_ids ?? []).some((id: string) => evidence.get(id)?.item.is_demo) ? <DemoBadge /> : null}
                     {c.is_active === false ? <Badge tone="neutral">Removed from list</Badge> : null}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{c.location ?? "Location unknown"}</p>

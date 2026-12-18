@@ -155,10 +155,13 @@ _PRODUCT_RE = re.compile(
     re.IGNORECASE,
 )
 _PRODUCT_STOP_RE = re.compile(
-    r"\s+(?:in|at|from|to|for|with|on|via|through|near|because|but|which|that|who|where|and i|and we|and also|and sell|"
+    # "^" also catches clauses such as "Bread sells for ₹40", where the words after the verb are not products.
+    r"(?:^|\s+)(?:in|at|from|to|for|with|on|via|through|near|because|but|which|that|who|where|and i|and we|and also|and sell|"
     r"and will|i have|we have|using|by|online|offline|daily|every|per|starting|within|budget)\b.*$",
     re.IGNORECASE,
 )
+# Fragments about money are never product names ("variable cost is ₹20").
+_NOT_A_PRODUCT_RE = re.compile(r"[₹$€£]|\b(?:rs\.?|inr|rupees?|cost|costs|costing|price|prices|priced|pricing|charged?|charging|budget|profit|margin|revenue|salary|rent)\b", re.IGNORECASE)
 _PRONOUN_START = re.compile(r"^(?:i|we|it|them|they|my|our|me|us|sell|make|have|will|can|is|are)\b", re.IGNORECASE)
 
 
@@ -226,7 +229,7 @@ def _clean_product_items(raw: str) -> list[str]:
     raw = _PRODUCT_STOP_RE.sub("", raw)
     items = []
     for item in split_list(raw):
-        if _PRONOUN_START.match(item):
+        if _PRONOUN_START.match(item) or _NOT_A_PRODUCT_RE.search(item):
             continue
         words = item.split()
         if not words or len(words) > 6:

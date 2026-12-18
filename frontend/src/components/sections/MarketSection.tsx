@@ -1,6 +1,6 @@
 import { Compass } from "lucide-react";
 
-import { SourceChip } from "@/components/common/Evidence";
+import { DemoBadge, SourceChip } from "@/components/common/Evidence";
 import { Callout, EmptyState } from "@/components/common/States";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +42,7 @@ export function MarketSection({ market, evidence, module }: { market: any; evide
                       <li key={finding.id} className="rounded-lg border border-border p-3 text-sm">
                         <div className="mb-1 flex flex-wrap items-center gap-2">
                           <Badge tone={LABEL_TONE[finding.label] ?? "neutral"}>{FINDING_LABELS[finding.label] ?? finding.label}</Badge>
+                          {(finding.evidence_ids ?? []).some((id: string) => evidence.get(id)?.item.is_demo) ? <DemoBadge /> : null}
                           <span className="text-xs text-muted-foreground">confidence {finding.confidence}</span>
                         </div>
                         <p>{finding.statement}</p>

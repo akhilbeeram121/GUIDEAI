@@ -92,3 +92,11 @@ def test_unit_economics_parser():
 def test_budget_not_confused_with_unit_costs():
     v = values(extract_facts("My budget is ₹2,00,000. Bread sells for ₹40 and costs ₹20."))
     assert v["budget.amount"] == "200000"
+
+
+def test_price_sentences_are_not_read_as_products():
+    # Found by the end-to-end briefing: "sells for ₹40" put money fragments into the product list.
+    v = values(extract_facts("Bread sells for ₹40 a loaf and the variable cost is ₹20 per loaf."))
+    assert "products" not in v
+    v = values(extract_facts("We make cookies and brownies, priced at Rs 30 each."))
+    assert v["products"] == ["cookies", "brownies"]

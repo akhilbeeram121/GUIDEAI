@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 
 import { Logo } from "@/components/common/Logo";
@@ -57,10 +57,13 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: st
 export function LoginPage() {
   const { user, login } = useAuth();
   const [params] = useSearchParams();
+  const location = useLocation();
+  // Right after an explicit sign-out the cached user may still be present for a moment; show the form.
+  const signedOut = (location.state as { signedOut?: boolean } | null)?.signedOut === true;
   const navigate = useNavigate();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
-  if (user) return <Navigate to={safeNext(params.get("next"))} replace />;
+  if (user && !signedOut) return <Navigate to={safeNext(params.get("next"))} replace />;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
@@ -102,17 +105,19 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { user, register: registerUser } = useAuth();
-  const navigate = useNavigate();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof registerSchema>>({ resolver: zodResolver(registerSchema), defaultValues: { full_name: "", email: "", password: "", confirm: "" } });
-  if (user) return <Navigate to="/app" replace />;
+  // Set before the request so the render that first sees the new user sends them to workspace creation.
+  const [registering, setRegistering] = useState(false);
+  if (user) return <Navigate to={registering ? "/app/new" : "/app"} replace />;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
+    setRegistering(true);
     try {
       await registerUser(values.email, values.password, values.full_name ?? "");
-      navigate("/app/new", { replace: true });
     } catch (error) {
+      setRegistering(false);
       if (error instanceof ApiError) {
         const fields = error.fieldErrors();
         let mapped = false;

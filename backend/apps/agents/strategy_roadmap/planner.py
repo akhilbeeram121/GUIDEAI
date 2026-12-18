@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from apps.businesses.profile_schema import FIELD_MAP
+from apps.common.money import format_quantity, pluralize
 
 GOAL_LABELS = dict(FIELD_MAP["goals"].options)
 CHANNEL_LABELS = dict(FIELD_MAP["sales_channels"].options)
@@ -285,11 +286,11 @@ class Planner:
             beu = metrics.get("break_even_units", {})
             if beu.get("status") == "ok" and beu.get("value") not in (None, "0"):
                 self.add(TaskSpec(
-                    f"finance:break-even-target:{name}", f"Set a sales target of at least {beu['value']} {unit}s per {product.get('period') or 'month'} for {name}",
+                    f"finance:break-even-target:{name}", f"Set a sales target of at least {format_quantity(beu['value'])} {pluralize(unit)} per {product.get('period') or 'month'} for {name}",
                     "This is the break-even volume from your own price, cost and fixed-cost inputs.",
                     "high", "Selling below this level means fixed costs are not covered.", 31, 45,
-                    f"Actual {unit}s sold tracked against the break-even target for four weeks.",
-                    [self.ref("calculation", f"break_even_units:{name}", f"Break-even: {beu['value']} {unit}s")],
+                    f"Actual {pluralize(unit)} sold tracked against the break-even target for four weeks.",
+                    [self.ref("calculation", f"break_even_units:{name}", f"Break-even: {format_quantity(beu['value'])} {pluralize(unit)}")],
                     effort="Ongoing tracking (estimate)", depends_on=["track:record-actuals"],
                 ))
         startup = (data.get("startup") or {}).get("metrics", {})

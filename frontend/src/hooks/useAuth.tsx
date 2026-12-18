@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 
 import { api, ApiError } from "@/lib/api";
@@ -14,6 +14,15 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/**
+ * Drop every cached query from the previous session but keep the ["me"] query itself:
+ * clearing it would detach the AuthProvider's observer, which would then keep showing the old user.
+ */
+function resetSession(queryClient: QueryClient, user: User | null) {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
+  queryClient.setQueryData(["me"], user);
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -33,8 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const user = await api<User>("/auth/login/", { method: "POST", body: { email, password } });
-      queryClient.clear();
-      queryClient.setQueryData(["me"], user);
+      resetSession(queryClient, user);
       return user;
     },
     [queryClient],
@@ -43,8 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (email: string, password: string, fullName: string) => {
       const user = await api<User>("/auth/register/", { method: "POST", body: { email, password, full_name: fullName } });
-      queryClient.clear();
-      queryClient.setQueryData(["me"], user);
+      resetSession(queryClient, user);
       return user;
     },
     [queryClient],
@@ -54,9 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api("/auth/logout/", { method: "POST" });
     } finally {
-      queryClient.clear();
-      queryClient.setQueryData(["me"], null);
+      resetSession(queryClient, null);
       localStorage.removeItem("guidai.activeBusiness");
+      sessionStorage.removeItem("guidai.autoOpened");
     }
   }, [queryClient]);
 

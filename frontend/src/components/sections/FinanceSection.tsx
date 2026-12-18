@@ -5,9 +5,17 @@ import { Callout, EmptyState } from "@/components/common/States";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TD, TH, THead, TR } from "@/components/ui/misc";
-import { metricValue, money, titleCase } from "@/lib/format";
+import { metricValue, money, number, titleCase } from "@/lib/format";
 import { SOURCE_TYPE_LABELS } from "@/lib/labels";
 import type { Metric } from "@/lib/types";
+
+/** Inputs keep their exact stored value; only the display is formatted (money, counts, percentages). */
+function inputValue(row: { category?: string; label?: string; value: string }, currency: string): string {
+  const category = row.category ?? (/^units$/i.test(row.label ?? "") ? "volume" : "money");
+  if (category === "volume") return number(row.value, 2);
+  if (category === "wastage") return `${number(row.value, 2)}%`;
+  return money(row.value, currency, { decimals: 2 });
+}
 
 const PRIMARY = ["contribution_per_unit", "contribution_margin_ratio", "revenue", "total_contribution", "operating_profit", "break_even_units", "break_even_revenue", "gross_margin"];
 
@@ -29,7 +37,7 @@ export function MetricGrid({ metrics, currency }: { metrics: Record<string, Metr
                 Inputs:{" "}
                 {Object.entries(metric.inputs)
                   .filter(([, v]) => v !== null)
-                  .map(([k, v]) => `${titleCase(k)} ${v}`)
+                  .map(([k, v]) => `${titleCase(k)} ${typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? number(v, 4) : v}`)
                   .join(" · ")}
               </p>
             </details>
@@ -187,7 +195,7 @@ export function FinanceSection({ data, module }: { data: any; module?: { status:
                       {row.product ? <span className="text-muted-foreground"> · {row.product}</span> : null}
                     </TD>
                     <TD>
-                      {row.value} {row.unit}
+                      {inputValue(row, currency)} {row.category !== "wastage" && row.unit ? <span className="text-muted-foreground">{row.unit}</span> : null}
                     </TD>
                     <TD>
                       <Badge tone="outline">{SOURCE_TYPE_LABELS[row.source_type] ?? row.source_type}</Badge>

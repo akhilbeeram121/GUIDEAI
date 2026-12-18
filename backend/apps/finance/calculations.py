@@ -15,7 +15,7 @@ from datetime import date
 from decimal import ROUND_CEILING, Decimal
 from typing import Any
 
-from apps.common.money import decimal_str
+from apps.common.money import decimal_str, pluralize
 
 ZERO = Decimal("0")
 HUNDRED = Decimal("100")
@@ -301,13 +301,13 @@ def compute_unit_economics(inputs: UnitEconomicsInputs) -> UnitEconomicsResult:
             beu = break_even_units(inputs.fixed_costs, cpu_value)
             if beu is None:
                 metrics["break_even_units"] = _unavailable(
-                    "break_even_units", f"Break-even {unit}s", "units", "break_even_units",
+                    "break_even_units", f"Break-even {pluralize(unit)}", "units", "break_even_units",
                     "Contribution per unit is not positive, so no finite break-even exists.",
                     {"fixed_costs": _s(inputs.fixed_costs), "contribution_per_unit": _s(cpu_value)},
                 )
             else:
                 metrics["break_even_units"] = Metric(
-                    "break_even_units", f"Break-even {unit}s", beu, "units", "break_even_units",
+                    "break_even_units", f"Break-even {pluralize(unit)}", beu, "units", "break_even_units",
                     {"fixed_costs": _s(inputs.fixed_costs), "contribution_per_unit": _s(cpu_value)},
                 )
             ratio_metric = metrics.get("contribution_margin_ratio")

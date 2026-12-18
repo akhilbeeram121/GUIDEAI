@@ -1,0 +1,6929 @@
+openapi: 3.0.3
+info:
+  title: GuidAI API
+  version: 1.0.0
+  description: 'GuidAI business intelligence and execution API. Every JSON response
+    is wrapped in an envelope: {request_id, status, data, warnings, errors}. Authentication
+    uses Django session cookies; unsafe methods require the X-CSRFToken header.'
+paths:
+  /api/account/delete/:
+    post:
+      operationId: account_delete_create
+      summary: Permanently delete the account and all business data
+      tags:
+      - account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountDeleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountDeleteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/account/export/:
+    get:
+      operationId: account_export_retrieve
+      summary: Download all account data as JSON
+      tags:
+      - account
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/agents/:
+    get:
+      operationId: agents_retrieve
+      summary: The six specialist agents and their contracts
+      tags:
+      - agents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/analysis-runs/{run_id}/:
+    get:
+      operationId: analysis_runs_retrieve
+      summary: Run status, module states, partial outputs and errors
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - analysis-runs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/AnalysisRun'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/analysis-runs/{run_id}/retry/:
+    post:
+      operationId: analysis_runs_retry_create
+      summary: Retry selected modules (and their dependants only)
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - analysis-runs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RetryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RetryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/AnalysisRun'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/assumptions/{assumption_id}/:
+    patch:
+      operationId: assumptions_partial_update
+      summary: Edit an assumption
+      parameters:
+      - in: path
+        name: assumption_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assumptions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssumptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAssumptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAssumptionRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Assumption'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: assumptions_destroy
+      summary: Delete an assumption
+      parameters:
+      - in: path
+        name: assumption_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assumptions
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      summary: Set the CSRF cookie and return the token
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      summary: Sign in with email and password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/User'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: Sign out
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      summary: Current user
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/User'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      summary: Update account name
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/User'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/auth/password/:
+    post:
+      operationId: auth_password_create
+      summary: Change password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      summary: Create an account and sign in
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/User'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/:
+    get:
+      operationId: businesses_list
+      summary: List your business workspaces
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkspaceList'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_create
+      summary: Create a business workspace (FR-001)
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkspaceCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkspaceCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/WorkspaceDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/:
+    get:
+      operationId: businesses_retrieve
+      summary: Retrieve a workspace and its profile
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/WorkspaceDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: businesses_partial_update
+      summary: Update workspace settings or correct profile facts (FR-005)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspaceUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspaceUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspaceUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/WorkspaceDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: businesses_destroy
+      summary: Delete a workspace and all its data
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/businesses/{business_id}/analysis-runs/:
+    get:
+      operationId: businesses_analysis_runs_list
+      summary: Analysis execution history
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnalysisRun'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_analysis_runs_create
+      summary: Start an analysis run (returns 202 with run id)
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisRunCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnalysisRunCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnalysisRunCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/AnalysisRun'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/assumptions/:
+    get:
+      operationId: businesses_assumptions_list
+      summary: Financial assumptions (editable inputs)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Assumption'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_assumptions_create
+      summary: Add a financial assumption
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssumptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssumptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssumptionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Assumption'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/calculate/:
+    post:
+      operationId: businesses_calculate_create
+      summary: Deterministic what-if calculation (not saved)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalculateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalculateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/cash-book/:
+    get:
+      operationId: businesses_cash_book_retrieve
+      summary: Opening cash position
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/CashBook'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    put:
+      operationId: businesses_cash_book_update
+      summary: Set opening cash
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashBookRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashBookRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashBookRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/CashBook'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/cash-flow/:
+    get:
+      operationId: businesses_cash_flow_retrieve
+      summary: 'Cash-flow summary: received, paid, net movement and closing cash'
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/competitors/:
+    get:
+      operationId: businesses_competitors_list
+      summary: Managed competitor list
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Competitor'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_competitors_create
+      summary: Add a competitor you know (user-provided)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetitorWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompetitorWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompetitorWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Competitor'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/conversations/:
+    get:
+      operationId: businesses_conversations_list
+      summary: List conversations for a business
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Conversation'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/evidence/:
+    get:
+      operationId: businesses_evidence_list
+      summary: Evidence records for this business
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Evidence'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/executions/:
+    get:
+      operationId: businesses_executions_list
+      summary: All agent executions (every attempt)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentExecutionSummary'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/financial-records/:
+    get:
+      operationId: businesses_financial_records_list
+      summary: Sales and expense records (FR-016)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Record'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_financial_records_create
+      summary: Record a sale or expense
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Record'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/forecasts/:
+    get:
+      operationId: businesses_forecasts_list
+      summary: Forecast evaluations (latest first)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Forecast'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_forecasts_create
+      summary: Evaluate eligibility, backtest against the baseline and show or suppress
+        a forecast
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Forecast'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/import-batches/:
+    get:
+      operationId: businesses_import_batches_retrieve
+      summary: Import history
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/import-changes/:
+    get:
+      operationId: businesses_import_changes_list
+      summary: Imported transactions whose source values changed (flagged for review)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PendingChange'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/integrations/:
+    get:
+      operationId: businesses_integrations_list
+      summary: Data sources (read-only)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Connection'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_integrations_create
+      summary: Add a CSV source or connect the sandbox connector
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Connection'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/market-findings/:
+    get:
+      operationId: businesses_market_findings_list
+      summary: Saved market findings
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MarketFinding'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/metrics/:
+    get:
+      operationId: businesses_metrics_list
+      summary: User-defined business metrics
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Metric'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_metrics_create
+      summary: Record a metric value
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MetricRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MetricRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Metric'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/notification-preferences/:
+    get:
+      operationId: businesses_notification_preferences_retrieve
+      summary: Notification preferences for this business
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Preference'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    put:
+      operationId: businesses_notification_preferences_update
+      summary: Update notification preferences (opt-in)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreferenceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Preference'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/onboarding/:
+    get:
+      operationId: businesses_onboarding_retrieve
+      summary: Resume the onboarding conversation (saved draft)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/overview/:
+    get:
+      operationId: businesses_overview_retrieve
+      summary: 'Business overview: summary, latest insights, risks and next actions'
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/performance/:
+    get:
+      operationId: businesses_performance_retrieve
+      summary: Monthly actual versus planned performance
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/profile/confirm/:
+    post:
+      operationId: businesses_profile_confirm_create
+      summary: Confirm the profile as a new immutable version
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ProfileVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/profile/versions/:
+    get:
+      operationId: businesses_profile_versions_list
+      summary: Profile version history
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProfileVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/profile/versions/{version_id}/:
+    get:
+      operationId: businesses_profile_versions_retrieve
+      summary: One profile version
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: version_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ProfileVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/reminders/:
+    get:
+      operationId: businesses_reminders_list
+      summary: Reminders for this business
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reminder'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_reminders_create
+      summary: Create a reminder
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReminderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReminderRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Reminder'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/reports/:
+    get:
+      operationId: businesses_reports_list
+      summary: Report versions (history is never overwritten)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportList'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/reports/latest/:
+    get:
+      operationId: businesses_reports_latest_retrieve
+      summary: Latest saved report
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ReportDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/requirements/:
+    get:
+      operationId: businesses_requirements_retrieve
+      summary: Latest requirements checklist for this business
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/roadmap/:
+    get:
+      operationId: businesses_roadmap_retrieve
+      summary: Current approved roadmap with tasks, plus pending proposals
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/roadmap/revisions/:
+    post:
+      operationId: businesses_roadmap_revisions_create
+      summary: Request a revised plan (FR-017). The proposal must be approved before
+        it changes tasks.
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/roadmap/versions/:
+    get:
+      operationId: businesses_roadmap_versions_list
+      summary: All roadmap versions
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RoadmapVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/tasks/:
+    get:
+      operationId: businesses_tasks_list
+      summary: List tasks (FR-015)
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_tasks_create
+      summary: Create a task
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/trends/:
+    get:
+      operationId: businesses_trends_retrieve
+      summary: Historical monthly sales trend with data-sufficiency notes
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/competitors/{competitor_id}/:
+    get:
+      operationId: competitors_retrieve
+      summary: One competitor
+      parameters:
+      - in: path
+        name: competitor_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - competitors
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Competitor'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: competitors_partial_update
+      summary: Edit or restore a competitor
+      parameters:
+      - in: path
+        name: competitor_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - competitors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetitorWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetitorWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetitorWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Competitor'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: competitors_destroy
+      summary: Remove a competitor from the managed list (old reports keep their snapshot)
+      parameters:
+      - in: path
+        name: competitor_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - competitors
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/conversations/:
+    post:
+      operationId: conversations_create
+      summary: Start a business conversation
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Conversation'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/conversations/{conversation_id}/:
+    get:
+      operationId: conversations_retrieve
+      summary: Conversation with messages
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ConversationDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: conversations_partial_update
+      summary: Archive or rename a conversation
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/conversations/{conversation_id}/messages/:
+    post:
+      operationId: conversations_messages_create
+      summary: Send a message; receive the reply or next question
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/dev/run-scheduler/:
+    post:
+      operationId: dev_run_scheduler_create
+      description: Development-only trigger for one scheduler pass (used by E2E tests).
+      summary: '[Dev only] Run one scheduler pass, optionally at a given time'
+      tags:
+      - dev
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/dev/search-failure/:
+    post:
+      operationId: dev_search_failure_create
+      description: Development-only toggle used to verify failure recovery (PRD §27.3
+        step 4). Disabled outside demo/test mode.
+      summary: '[Dev only] Simulate a search outage in demo mode'
+      tags:
+      - dev
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/evidence/{evidence_id}/:
+    get:
+      operationId: evidence_retrieve
+      summary: One evidence record
+      parameters:
+      - in: path
+        name: evidence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - evidence
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Evidence'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/executions/{execution_id}/:
+    get:
+      operationId: executions_retrieve
+      summary: One agent execution with output
+      parameters:
+      - in: path
+        name: execution_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - executions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/AgentExecution'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/financial-records/{record_id}/:
+    patch:
+      operationId: financial_records_partial_update
+      summary: Correct a record
+      parameters:
+      - in: path
+        name: record_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - financial-records
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Record'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: financial_records_destroy
+      summary: Delete a record
+      parameters:
+      - in: path
+        name: record_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - financial-records
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      summary: Liveness check
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/import-batches/{batch_id}/:
+    get:
+      operationId: import_batches_retrieve
+      summary: Import preview or result
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - import-batches
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Batch'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/import-batches/{batch_id}/commit/:
+    post:
+      operationId: import_batches_commit_create
+      summary: Write the confirmed valid new rows
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - import-batches
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Batch'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/import-batches/{batch_id}/discard/:
+    post:
+      operationId: import_batches_discard_create
+      summary: Discard an import preview
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - import-batches
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/import-changes/{item_id}/resolve/:
+    post:
+      operationId: import_changes_resolve_create
+      summary: Accept or dismiss a flagged change
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - import-changes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/integrations/{connection_id}/:
+    get:
+      operationId: integrations_retrieve
+      summary: One data source
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - integrations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Connection'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: integrations_destroy
+      summary: 'Disconnect: clears stored credentials and stops sync. Imported records
+        are kept.'
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - integrations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/integrations/{connection_id}/csv-preview/:
+    post:
+      operationId: integrations_csv_preview_create
+      summary: Upload a CSV and preview valid rows and line errors (nothing is written
+        yet)
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - integrations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/integrations/{connection_id}/sync/:
+    post:
+      operationId: integrations_sync_create
+      summary: Read transactions from the connector into an import preview (read-only)
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - integrations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/metrics/{metric_id}/:
+    delete:
+      operationId: metrics_destroy
+      summary: Delete a metric value
+      parameters:
+      - in: path
+        name: metric_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - metrics
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      summary: In-app notifications
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/notifications/{notification_id}/read/:
+    post:
+      operationId: notifications_read_create
+      summary: Mark a notification as read
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      summary: Mark all notifications as read
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/profile-schema/:
+    get:
+      operationId: profile_schema_retrieve
+      summary: Profile field catalogue (types, options and groups)
+      tags:
+      - profile-schema
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/reminders/{reminder_id}/:
+    patch:
+      operationId: reminders_partial_update
+      summary: Update, enable or disable a reminder
+      parameters:
+      - in: path
+        name: reminder_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reminders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReminderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReminderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReminderRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Reminder'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: reminders_destroy
+      summary: Delete a reminder
+      parameters:
+      - in: path
+        name: reminder_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reminders
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/reports/{report_id}/:
+    get:
+      operationId: reports_retrieve
+      summary: One report version
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ReportDetail'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/reports/{report_id}/pdf/:
+    get:
+      operationId: reports_pdf_retrieve
+      summary: Download the report as PDF
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/reports/compare/:
+    get:
+      operationId: reports_compare_retrieve
+      summary: Compare two report versions of the same business
+      parameters:
+      - in: query
+        name: base
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: target
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/requirements-library/:
+    get:
+      operationId: requirements_library_retrieve
+      summary: Reviewed requirements library with review dates
+      tags:
+      - requirements-library
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/requirements-library/search/:
+    get:
+      operationId: requirements_library_search_retrieve
+      summary: Search reviewed passages (RAG retrieval). Returns a coverage gap when
+        nothing matches.
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: state
+        schema:
+          type: string
+      tags:
+      - requirements-library
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/roadmap-versions/{version_id}/:
+    get:
+      operationId: roadmap_versions_retrieve
+      summary: One roadmap version
+      parameters:
+      - in: path
+        name: version_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roadmap-versions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/RoadmapVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/roadmap-versions/{version_id}/approve/:
+    post:
+      operationId: roadmap_versions_approve_create
+      summary: Approve or reject a proposed roadmap version
+      parameters:
+      - in: path
+        name: version_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roadmap-versions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/roadmap-versions/{version_id}/reject/:
+    post:
+      operationId: roadmap_versions_reject_create
+      summary: Approve or reject a proposed roadmap version
+      parameters:
+      - in: path
+        name: version_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roadmap-versions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/system/status/:
+    get:
+      operationId: system_status_retrieve
+      summary: Provider configuration status (no secrets) and usage today
+      tags:
+      - system
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/tasks/{task_id}/:
+    get:
+      operationId: tasks_retrieve
+      summary: One task
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: tasks_partial_update
+      summary: Update status, due window, notes or dependencies
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: tasks_destroy
+      summary: Delete a task you created (roadmap tasks are cancelled instead)
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AccountDeleteRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        confirm:
+          type: string
+          minLength: 1
+      required:
+      - confirm
+      - password
+    ActionEnum:
+      enum:
+      - unknown
+      - skip
+      - back
+      type: string
+      description: |-
+        * `unknown` - unknown
+        * `skip` - skip
+        * `back` - back
+    AgentExecution:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        run:
+          type: string
+          format: uuid
+          nullable: true
+        agent_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ExecutionStatusEnum'
+        attempt:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_current:
+          type: boolean
+        input_version:
+          type: string
+          maxLength: 120
+        output: {}
+        error: {}
+        warnings: {}
+        missing_inputs: {}
+        prompt_version:
+          type: string
+          maxLength: 60
+        schema_version:
+          type: string
+          maxLength: 60
+        provider: {}
+        external_calls:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        duration_ms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+      required:
+      - agent_key
+      - created_at
+      - id
+      - label
+    AgentExecutionSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        run:
+          type: string
+          format: uuid
+          nullable: true
+        agent_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ExecutionStatusEnum'
+        attempt:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_current:
+          type: boolean
+        input_version:
+          type: string
+          maxLength: 120
+        error: {}
+        warnings: {}
+        missing_inputs: {}
+        prompt_version:
+          type: string
+          maxLength: 60
+        schema_version:
+          type: string
+          maxLength: 60
+        provider: {}
+        external_calls:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        duration_ms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+      required:
+      - agent_key
+      - created_at
+      - id
+      - label
+    AnalysisRun:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_id:
+          type: string
+          format: uuid
+          readOnly: true
+        profile_version:
+          type: string
+          format: uuid
+        profile_revision:
+          type: integer
+          readOnly: true
+        goals: {}
+        question:
+          type: string
+        trigger:
+          $ref: '#/components/schemas/TriggerEnum'
+        status:
+          $ref: '#/components/schemas/ExecutionStatusEnum'
+        routing: {}
+        summary: {}
+        external_calls_used:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        pass_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        modules:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        report_id:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - business_id
+      - created_at
+      - id
+      - modules
+      - profile_revision
+      - profile_version
+      - report_id
+    AnalysisRunCreateRequest:
+      type: object
+      properties:
+        profile_version_id:
+          type: string
+          format: uuid
+        goals:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoalsEnum'
+          minItems: 1
+        question:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - goals
+    Assumption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        label:
+          type: string
+          maxLength: 120
+        product:
+          type: string
+          description: Product this per-unit value applies to.
+          maxLength: 120
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 40
+        source_type:
+          $ref: '#/components/schemas/AssumptionSourceTypeEnum'
+        source_note:
+          type: string
+          maxLength: 300
+        effective_date:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - category
+      - created_at
+      - id
+      - label
+      - updated_at
+    AssumptionRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        product:
+          type: string
+          description: Product this per-unit value applies to.
+          maxLength: 120
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 40
+        source_type:
+          $ref: '#/components/schemas/AssumptionSourceTypeEnum'
+        source_note:
+          type: string
+          maxLength: 300
+        effective_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - amount
+      - category
+      - label
+    AssumptionSourceTypeEnum:
+      enum:
+      - user_provided
+      - sourced
+      - assumed
+      type: string
+      description: |-
+        * `user_provided` - User provided
+        * `sourced` - Sourced
+        * `assumed` - Assumed
+    Batch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        connection:
+          type: string
+          format: uuid
+        connection_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/BatchStatusEnum'
+        filename:
+          type: string
+          maxLength: 200
+        rows: {}
+        summary: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        committed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - connection
+      - connection_name
+      - created_at
+      - id
+    BatchStatusEnum:
+      enum:
+      - preview
+      - committed
+      - discarded
+      type: string
+      description: |-
+        * `preview` - Preview
+        * `committed` - Committed
+        * `discarded` - Discarded
+    CalculateRequest:
+      type: object
+      properties:
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        variable_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        units:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        fixed_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        wastage_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,3})?$
+          nullable: true
+        unit_label:
+          type: string
+          minLength: 1
+          default: unit
+          maxLength: 40
+    CashBook:
+      type: object
+      properties:
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        opening_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - opening_balance
+    CashBookRequest:
+      type: object
+      properties:
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        opening_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - opening_balance
+    CategoryEnum:
+      enum:
+      - startup_cost
+      - fixed_cost
+      - variable_cost
+      - price
+      - volume
+      - wastage
+      - working_capital
+      type: string
+      description: |-
+        * `startup_cost` - Startup cost
+        * `fixed_cost` - Fixed cost (monthly)
+        * `variable_cost` - Variable cost per unit
+        * `price` - Selling price per unit
+        * `volume` - Expected units sold per month
+        * `wastage` - Wastage rate
+        * `working_capital` - Working capital
+    Competitor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        location:
+          type: string
+          maxLength: 200
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        products: {}
+        pricing_evidence:
+          readOnly: true
+        channels: {}
+        target_customers:
+          type: string
+          maxLength: 300
+        positioning:
+          type: string
+        strengths: {}
+        weaknesses: {}
+        review_themes: {}
+        unknown_fields:
+          readOnly: true
+        notes:
+          type: string
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/CompetitorOriginEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+          readOnly: true
+        is_demo:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        removed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - evidence
+      - id
+      - is_active
+      - is_demo
+      - name
+      - origin
+      - pricing_evidence
+      - removed_at
+      - unknown_fields
+      - updated_at
+    CompetitorOriginEnum:
+      enum:
+      - discovered
+      - user_added
+      type: string
+      description: |-
+        * `discovered` - Discovered from sources
+        * `user_added` - Added by you
+    CompetitorWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 200
+        location:
+          type: string
+          maxLength: 200
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        products:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 20
+        channels:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          maxItems: 10
+        positioning:
+          type: string
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 2000
+        price_notes:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+              minLength: 1
+              maxLength: 120
+          maxItems: 20
+      required:
+      - name
+    ConfidenceEnum:
+      enum:
+      - high
+      - medium
+      - low
+      type: string
+      description: |-
+        * `high` - High
+        * `medium` - Medium
+        * `low` - Low
+    Connection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        display_name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/ConnectionStatusEnum'
+        scopes: {}
+        account_label:
+          type: string
+          maxLength: 200
+        is_test_adapter:
+          type: boolean
+        connected_at:
+          type: string
+          format: date-time
+          readOnly: true
+        disconnected_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_synced_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_error:
+          type: string
+        has_credentials:
+          type: boolean
+          readOnly: true
+        source_key:
+          type: string
+          readOnly: true
+      required:
+      - connected_at
+      - display_name
+      - has_credentials
+      - id
+      - provider
+      - source_key
+    ConnectionCreateRequest:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        display_name:
+          type: string
+          maxLength: 120
+        token:
+          type: string
+          writeOnly: true
+          maxLength: 500
+      required:
+      - provider
+    ConnectionStatusEnum:
+      enum:
+      - connected
+      - disconnected
+      - error
+      type: string
+      description: |-
+        * `connected` - Connected
+        * `disconnected` - Disconnected
+        * `error` - Error
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindFcfEnum'
+        title:
+          type: string
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/Status244Enum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        message_count:
+          type: integer
+          readOnly: true
+        last_message:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - business_id
+      - created_at
+      - id
+      - last_message
+      - message_count
+      - updated_at
+    ConversationCreateKindEnum:
+      enum:
+      - followup
+      type: string
+      description: '* `followup` - followup'
+    ConversationCreateRequest:
+      type: object
+      properties:
+        business_id:
+          type: string
+          format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ConversationCreateKindEnum'
+          default: followup
+        title:
+          type: string
+          maxLength: 160
+      required:
+      - business_id
+    ConversationDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindFcfEnum'
+        title:
+          type: string
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/Status244Enum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        message_count:
+          type: integer
+          readOnly: true
+        last_message:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+          readOnly: true
+      required:
+      - business_id
+      - created_at
+      - id
+      - last_message
+      - message_count
+      - messages
+      - updated_at
+    CurrencyEnum:
+      enum:
+      - INR
+      - USD
+      - EUR
+      - GBP
+      - AED
+      - SGD
+      - AUD
+      - CAD
+      - JPY
+      type: string
+      description: |-
+        * `INR` - INR
+        * `USD` - USD
+        * `EUR` - EUR
+        * `GBP` - GBP
+        * `AED` - AED
+        * `SGD` - SGD
+        * `AUD` - AUD
+        * `CAD` - CAD
+        * `JPY` - JPY
+    Evidence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        claim:
+          type: string
+        source_title:
+          type: string
+          maxLength: 400
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 1000
+          - type: string
+            maxLength: 0
+        publisher:
+          type: string
+          maxLength: 200
+        source_type:
+          $ref: '#/components/schemas/EvidenceSourceTypeEnum'
+        excerpt:
+          type: string
+        accessed_at:
+          type: string
+          format: date-time
+        published_at:
+          type: string
+          maxLength: 60
+        geographic_relevance:
+          type: string
+          maxLength: 120
+        confidence:
+          $ref: '#/components/schemas/ConfidenceEnum'
+        limitations:
+          type: string
+        query:
+          type: string
+          maxLength: 300
+        is_demo:
+          type: boolean
+        execution:
+          type: string
+          format: uuid
+          nullable: true
+        run:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - accessed_at
+      - id
+      - source_title
+      - source_type
+    EvidenceSourceTypeEnum:
+      enum:
+      - web_search
+      - official
+      - library
+      - user_provided
+      - demo_fixture
+      type: string
+      description: |-
+        * `web_search` - Web search result
+        * `official` - Official source
+        * `library` - Reviewed library
+        * `user_provided` - User provided
+        * `demo_fixture` - Demo data
+    ExecutionStatusEnum:
+      enum:
+      - not_started
+      - queued
+      - running
+      - completed
+      - partial
+      - failed
+      - needs_input
+      type: string
+      description: |-
+        * `not_started` - Not started
+        * `queued` - Queued
+        * `running` - Running
+        * `completed` - Completed
+        * `partial` - Partial
+        * `failed` - Failed
+        * `needs_input` - Needs input
+    Forecast:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        metric:
+          type: string
+          maxLength: 40
+        currency:
+          type: string
+          maxLength: 3
+        method:
+          type: string
+          maxLength: 60
+        baseline:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/ForecastStatusEnum'
+        reason:
+          type: string
+        history_start:
+          type: string
+          format: date
+          nullable: true
+        history_end:
+          type: string
+          format: date
+          nullable: true
+        months_used:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        series: {}
+        backtest: {}
+        mae_method:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        mae_baseline:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        forecast_month:
+          type: string
+          format: date
+          nullable: true
+        forecast_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        uncertainty: {}
+        limitations: {}
+        thresholds: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - baseline
+      - created_at
+      - currency
+      - id
+      - method
+      - reason
+      - status
+    ForecastStatusEnum:
+      enum:
+      - shown
+      - suppressed
+      - ineligible
+      type: string
+      description: |-
+        * `shown` - Forecast shown
+        * `suppressed` - Suppressed — did not beat baseline
+        * `ineligible` - Insufficient history
+    GoalsEnum:
+      enum:
+      - market
+      - competitors
+      - financials
+      - requirements
+      - roadmap
+      type: string
+      description: |-
+        * `market` - market
+        * `competitors` - competitors
+        * `financials` - financials
+        * `requirements` - requirements
+        * `roadmap` - roadmap
+    KindFcfEnum:
+      enum:
+      - onboarding
+      - followup
+      type: string
+      description: |-
+        * `onboarding` - Onboarding
+        * `followup` - Ask GuidAI
+    LabelEnum:
+      enum:
+      - fact
+      - estimate
+      - hypothesis
+      - user_provided
+      type: string
+      description: |-
+        * `fact` - Sourced fact
+        * `estimate` - Estimate
+        * `hypothesis` - Hypothesis
+        * `user_provided` - User provided
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+      required:
+      - email
+      - password
+    MarketFinding:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          type: string
+          maxLength: 40
+        finding:
+          type: string
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        confidence:
+          type: string
+          maxLength: 10
+        assumptions: {}
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+          readOnly: true
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        execution:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - category
+      - created_at
+      - evidence
+      - finding
+      - id
+      - label
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        content:
+          type: string
+        metadata: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content
+      - created_at
+      - id
+      - role
+    MessageCreateRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 4000
+        answer:
+          $ref: '#/components/schemas/StructuredAnswerRequest'
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+    Metric:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        metric:
+          type: string
+          maxLength: 80
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 30
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        source:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          maxLength: 300
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - metric
+      - period_end
+      - period_start
+      - recorded_at
+      - source
+      - value
+    MetricRequest:
+      type: object
+      properties:
+        metric:
+          type: string
+          minLength: 1
+          maxLength: 80
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 30
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - metric
+      - period_end
+      - period_start
+      - value
+    ModulesEnum:
+      enum:
+      - business_understanding
+      - market_research
+      - competitor_intelligence
+      - financial_feasibility
+      - business_requirements
+      - strategy_roadmap
+      type: string
+      description: |-
+        * `business_understanding` - business_understanding
+        * `market_research` - market_research
+        * `competitor_intelligence` - competitor_intelligence
+        * `financial_feasibility` - financial_feasibility
+        * `business_requirements` - business_requirements
+        * `strategy_roadmap` - strategy_roadmap
+    NatureEnum:
+      enum:
+      - actual
+      - estimate
+      type: string
+      description: |-
+        * `actual` - Actual
+        * `estimate` - Estimate
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        kind:
+          type: string
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+        link:
+          type: string
+          maxLength: 300
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - business_id
+      - created_at
+      - id
+      - kind
+      - title
+    OnboardingStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - awaiting_review
+      - confirmed
+      type: string
+      description: |-
+        * `not_started` - Not started
+        * `in_progress` - In progress
+        * `awaiting_review` - Awaiting review
+        * `confirmed` - Confirmed
+    PasswordChangeRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - current_password
+      - new_password
+    PatchedAssumptionRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        product:
+          type: string
+          description: Product this per-unit value applies to.
+          maxLength: 120
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 40
+        source_type:
+          $ref: '#/components/schemas/AssumptionSourceTypeEnum'
+        source_note:
+          type: string
+          maxLength: 300
+        effective_date:
+          type: string
+          format: date
+          nullable: true
+    PatchedCompetitorWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 200
+        location:
+          type: string
+          maxLength: 200
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        products:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 20
+        channels:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          maxItems: 10
+        positioning:
+          type: string
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 2000
+        price_notes:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+              minLength: 1
+              maxLength: 120
+          maxItems: 20
+    PatchedProfileUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+    PatchedRecordRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/RecordKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        occurred_on:
+          type: string
+          format: date
+          description: Local business date of the transaction.
+        settled:
+          type: boolean
+          description: Sale received / expense paid.
+        nature:
+          $ref: '#/components/schemas/NatureEnum'
+        category:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 300
+    PatchedReminderRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReminderKindEnum'
+        task:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        local_time:
+          type: string
+          format: time
+        weekdays:
+          description: 0=Monday … 6=Sunday; empty means every day.
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        enabled:
+          type: boolean
+    PatchedTaskWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        rationale:
+          type: string
+          maxLength: 1000
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        priority_reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        blocked_reason:
+          type: string
+          maxLength: 500
+        phase:
+          $ref: '#/components/schemas/PhaseEnum'
+        due_start_day:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        due_end_day:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        effort:
+          type: string
+          maxLength: 120
+        success_criteria:
+          type: string
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 4000
+        dependency_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+    PatchedWorkspaceUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/Status244Enum'
+        facts:
+          type: object
+          additionalProperties:
+            nullable: true
+        unknown:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+    PendingChange:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source_key:
+          type: string
+          maxLength: 80
+        source_id:
+          type: string
+          maxLength: 120
+        last_values: {}
+        pending_change:
+          nullable: true
+        record:
+          type: string
+          format: uuid
+          nullable: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - last_seen_at
+      - source_id
+      - source_key
+    PhaseEnum:
+      enum:
+      - days_1_30
+      - days_31_60
+      - days_61_90
+      - unscheduled
+      type: string
+      description: |-
+        * `days_1_30` - Days 1–30
+        * `days_31_60` - Days 31–60
+        * `days_61_90` - Days 61–90
+        * `unscheduled` - Unscheduled
+    Preference:
+      type: object
+      properties:
+        in_app_enabled:
+          type: boolean
+        task_reminders:
+          type: boolean
+        review_reminders:
+          type: boolean
+        reminder_time:
+          type: string
+          format: time
+        timezone:
+          type: string
+          maxLength: 64
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    PreferenceRequest:
+      type: object
+      properties:
+        in_app_enabled:
+          type: boolean
+        task_reminders:
+          type: boolean
+        review_reminders:
+          type: boolean
+        reminder_time:
+          type: string
+          format: time
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+    PriorityEnum:
+      enum:
+      - critical
+      - high
+      - medium
+      - low
+      type: string
+      description: |-
+        * `critical` - Critical
+        * `high` - High
+        * `medium` - Medium
+        * `low` - Low
+    ProfileVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        revision:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        data: {}
+        facts: {}
+        completeness:
+          type: number
+          format: double
+        change_summary: {}
+        confirmed_at:
+          type: string
+          format: date-time
+      required:
+      - confirmed_at
+      - data
+      - facts
+      - id
+      - revision
+    ProviderEnum:
+      enum:
+      - csv_upload
+      - sandbox_accounting
+      type: string
+      description: |-
+        * `csv_upload` - CSV file import
+        * `sandbox_accounting` - Sandbox accounting connector (test adapter)
+    Record:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/RecordKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        occurred_on:
+          type: string
+          format: date
+          description: Local business date of the transaction.
+        settled:
+          type: boolean
+          description: Sale received / expense paid.
+        nature:
+          $ref: '#/components/schemas/NatureEnum'
+        category:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 300
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        source_id:
+          type: string
+          readOnly: true
+          description: Transaction ID in the source system.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - currency
+      - id
+      - kind
+      - occurred_on
+      - source
+      - source_id
+      - updated_at
+    RecordKindEnum:
+      enum:
+      - sale
+      - expense
+      type: string
+      description: |-
+        * `sale` - Sale
+        * `expense` - Expense
+    RecordRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/RecordKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        occurred_on:
+          type: string
+          format: date
+          description: Local business date of the transaction.
+        settled:
+          type: boolean
+          description: Sale received / expense paid.
+        nature:
+          $ref: '#/components/schemas/NatureEnum'
+        category:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 300
+      required:
+      - amount
+      - currency
+      - kind
+      - occurred_on
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+        full_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+      - password
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ReminderKindEnum'
+        task:
+          type: string
+          format: uuid
+          nullable: true
+        task_title:
+          type: string
+          readOnly: true
+          nullable: true
+        title:
+          type: string
+          maxLength: 200
+        local_time:
+          type: string
+          format: time
+        weekdays:
+          description: 0=Monday … 6=Sunday; empty means every day.
+        timezone:
+          type: string
+          maxLength: 64
+        enabled:
+          type: boolean
+        next_fire_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_fired_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - last_fired_at
+      - next_fire_at
+      - task_title
+      - title
+    ReminderKindEnum:
+      enum:
+      - task_digest
+      - task
+      - weekly_review
+      - requirement_review
+      type: string
+      description: |-
+        * `task_digest` - Tasks due digest
+        * `task` - Single task reminder
+        * `weekly_review` - Weekly business review
+        * `requirement_review` - Requirements review
+    ReminderRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReminderKindEnum'
+        task:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        local_time:
+          type: string
+          format: time
+        weekdays:
+          description: 0=Monday … 6=Sunday; empty means every day.
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        enabled:
+          type: boolean
+      required:
+      - kind
+      - title
+    ReportDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/StatusCa1Enum'
+        title:
+          type: string
+          maxLength: 200
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        run_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        profile_revision:
+          type: integer
+          readOnly: true
+          nullable: true
+        sections: {}
+        warnings: {}
+        assumptions: {}
+        stale:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - profile_revision
+      - run_id
+      - stale
+      - status
+      - title
+      - version
+    ReportList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/StatusCa1Enum'
+        title:
+          type: string
+          maxLength: 200
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        run_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        profile_revision:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - id
+      - profile_revision
+      - run_id
+      - status
+      - title
+      - version
+    RetryRequest:
+      type: object
+      properties:
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModulesEnum'
+          minItems: 1
+      required:
+      - modules
+    RoadmapStatusEnum:
+      enum:
+      - proposed
+      - approved
+      - rejected
+      - superseded
+      type: string
+      description: |-
+        * `proposed` - Proposed
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `superseded` - Superseded
+    RoadmapVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/RoadmapStatusEnum'
+        plan: {}
+        rationale:
+          type: string
+        diff: {}
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        is_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        decision_note:
+          type: string
+        source_run:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - created_at
+      - id
+      - version
+    RoleEnum:
+      enum:
+      - user
+      - assistant
+      - system
+      type: string
+      description: |-
+        * `user` - User
+        * `assistant` - Assistant
+        * `system` - System
+    SourceEnum:
+      enum:
+      - manual
+      - csv
+      - integration
+      type: string
+      description: |-
+        * `manual` - Manual entry
+        * `csv` - CSV import
+        * `integration` - Accounting integration
+    Status244Enum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Active
+        * `archived` - Archived
+    StatusCa1Enum:
+      enum:
+      - complete
+      - partial
+      - needs_input
+      - failed
+      type: string
+      description: |-
+        * `complete` - Complete
+        * `partial` - Partial
+        * `needs_input` - Needs input
+        * `failed` - Failed
+    StructuredAnswerRequest:
+      type: object
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 60
+        value:
+          nullable: true
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        spec_key:
+          type: string
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        rationale:
+          type: string
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        priority_reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        blocked_reason:
+          type: string
+          maxLength: 500
+        phase:
+          $ref: '#/components/schemas/PhaseEnum'
+        due_start_day:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        due_end_day:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        effort:
+          type: string
+          maxLength: 120
+        success_criteria:
+          type: string
+        source_refs: {}
+        notes:
+          type: string
+        origin:
+          $ref: '#/components/schemas/TaskOriginEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        dependencies:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        dependents:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        roadmap_version:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - dependencies
+      - dependents
+      - id
+      - title
+      - updated_at
+    TaskOriginEnum:
+      enum:
+      - roadmap
+      - user
+      type: string
+      description: |-
+        * `roadmap` - Roadmap
+        * `user` - Created by you
+    TaskStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - blocked
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `not_started` - Not started
+        * `in_progress` - In progress
+        * `blocked` - Blocked
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    TaskWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        rationale:
+          type: string
+          maxLength: 1000
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        priority_reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        blocked_reason:
+          type: string
+          maxLength: 500
+        phase:
+          $ref: '#/components/schemas/PhaseEnum'
+        due_start_day:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        due_end_day:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        effort:
+          type: string
+          maxLength: 120
+        success_criteria:
+          type: string
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 4000
+        dependency_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+    TriggerEnum:
+      enum:
+      - user
+      - chat
+      - revision
+      type: string
+      description: |-
+        * `user` - Started by user
+        * `chat` - Started from conversation
+        * `revision` - Roadmap revision
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        full_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/UserStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+          title: Staff status
+          description: Designates whether the user can log into this admin site.
+      required:
+      - created_at
+      - email
+      - full_name
+      - id
+      - is_staff
+      - status
+    UserStatusEnum:
+      enum:
+      - active
+      - deactivated
+      type: string
+      description: |-
+        * `active` - Active
+        * `deactivated` - Deactivated
+    WorkspaceCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          default: INR
+        timezone:
+          type: string
+          minLength: 1
+          default: Asia/Kolkata
+          maxLength: 64
+        locale:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+      required:
+      - name
+    WorkspaceDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        short_id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        currency:
+          type: string
+          maxLength: 3
+        locale:
+          type: string
+          maxLength: 16
+        timezone:
+          type: string
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/Status244Enum'
+        onboarding_status:
+          $ref: '#/components/schemas/OnboardingStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completeness:
+          type: number
+          format: double
+          readOnly: true
+        latest_revision:
+          type: integer
+          nullable: true
+          readOnly: true
+        profile:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+      required:
+      - completeness
+      - created_at
+      - id
+      - latest_revision
+      - name
+      - profile
+      - short_id
+      - updated_at
+    WorkspaceList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        short_id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        currency:
+          type: string
+          maxLength: 3
+        locale:
+          type: string
+          maxLength: 16
+        timezone:
+          type: string
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/Status244Enum'
+        onboarding_status:
+          $ref: '#/components/schemas/OnboardingStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completeness:
+          type: number
+          format: double
+          readOnly: true
+        latest_revision:
+          type: integer
+          nullable: true
+          readOnly: true
+      required:
+      - completeness
+      - created_at
+      - id
+      - latest_revision
+      - name
+      - short_id
+      - updated_at
+    ApiError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        field:
+          type: string
+      required:
+      - code
+      - message
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Django session cookie. Unsafe methods also need the X-CSRFToken
+        header.

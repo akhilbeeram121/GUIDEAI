@@ -1,0 +1,90 @@
+# GuidAI with PostgreSQL, the API, the background worker and the scheduler.
+#
+#   1. Copy .env.example to .env and set DJANGO_SECRET_KEY, GUIDAI_ENCRYPTION_KEY and POSTGRES_PASSWORD.
+#   2. docker compose up --build
+#   3. Open http://127.0.0.1:8000
+#
+# Only the web service publishes a port, and only on 127.0.0.1. PostgreSQL is reachable on the
+# compose network alone. For access from another machine put a TLS reverse proxy in front
+# (see DEPLOYMENT.md) instead of widening the published address.
+
+x-app-environment: &app-environment
+  DJANGO_DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+  DATABASE_URL: postgres://guidai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/guidai
+  GUIDAI_ENCRYPTION_KEY: ${GUIDAI_ENCRYPTION_KEY:?Set GUIDAI_ENCRYPTION_KEY in .env}
+  # Plain HTTP on 127.0.0.1 for local use. Set both to true behind an HTTPS proxy.
+  GUIDAI_SECURE_COOKIES: ${GUIDAI_SECURE_COOKIES:-false}
+  GUIDAI_SSL_REDIRECT: ${GUIDAI_SSL_REDIRECT:-false}
+  GUIDAI_DEMO_MODE: ${GUIDAI_DEMO_MODE:-false}
+  GUIDAI_ENABLE_PAID_CALLS: ${GUIDAI_ENABLE_PAID_CALLS:-false}
+  GUIDAI_LLM_PROVIDER: ${GUIDAI_LLM_PROVIDER:-none}
+  GUIDAI_LLM_BASE_URL: ${GUIDAI_LLM_BASE_URL:-https://api.openai.com/v1}
+  GUIDAI_LLM_API_KEY: ${GUIDAI_LLM_API_KEY:-}
+  GUIDAI_LLM_MODEL: ${GUIDAI_LLM_MODEL:-}
+  GUIDAI_SEARCH_PROVIDER: ${GUIDAI_SEARCH_PROVIDER:-none}
+  GUIDAI_BRAVE_API_KEY: ${GUIDAI_BRAVE_API_KEY:-}
+  GUIDAI_LOG_LEVEL: ${GUIDAI_LOG_LEVEL:-INFO}
+
+x-app: &app
+  build: .
+  image: guidai:local
+  environment: *app-environment
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: guidai
+      POSTGRES_USER: guidai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guidai -d guidai"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_library"
+    healthcheck:
+      disable: true  # no HTTP listener in this service
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${GUIDAI_HTTP_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python manage.py run_worker
+    healthcheck:
+      disable: true  # no HTTP listener in this service
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    command: python manage.py run_scheduler
+    healthcheck:
+      disable: true  # no HTTP listener in this service
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

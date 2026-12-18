@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Start PostgreSQL (random password, published on 127.0.0.1 only)
+        if: matrix.database == 'postgres'
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name guidai-pg -e POSTGRES_DB=guidai -e POSTGRES_USER=guidai -e POSTGRES_PASSWORD="$password" -p 127.0.0.1:5432:5432 postgres:16-alpine
+          for i in $(seq 1 30); do docker exec guidai-pg pg_isready -U guidai -d guidai && break; sleep 2; done
+          echo "DATABASE_URL=postgres://guidai:${password}@127.0.0.1:5432/guidai" >> "$GITHUB_ENV"
+      - run: ruff check .
+      - name: Migrations are complete
+        run: DJANGO_DEBUG=true python manage.py makemigrations --check --dry-run
+      - name: Migrate and seed
+        run: DJANGO_DEBUG=true python manage.py migrate --noinput && DJANGO_DEBUG=true python manage.py seed_library
+      - run: python -m pytest -p no:logging
+      - name: Rule-based AI evaluation
+        if: matrix.database == 'sqlite'
+        run: DJANGO_DEBUG=true python manage.py run_ai_evals --mode rules
+      - name: OpenAPI schema is current
+        if: matrix.database == 'sqlite'
+        run: |
+          DJANGO_DEBUG=true python manage.py spectacular --file /tmp/openapi.yml
+          diff -u ../docs/openapi.yml /tmp/openapi.yml
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright, demo fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements-dev.txt
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npx playwright test
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
+
+  docker:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate throwaway secrets for this run
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "GUIDAI_ENCRYPTION_KEY=$(python3 -c 'import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+          } > .env
+      - run: docker compose up -d --build --wait --wait-timeout 300 web worker scheduler
+      - name: API health and SPA through the published port
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/health/
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -q '<div id="root">'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v

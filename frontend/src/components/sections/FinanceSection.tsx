@@ -28,8 +28,9 @@ export function MetricGrid({ metrics, currency }: { metrics: Record<string, Metr
         return (
           <div key={key} className="rounded-xl border border-border bg-card p-3" data-metric={key}>
             <dt className="text-xs text-muted-foreground">{metric.label}</dt>
-            <dd className={`mt-1 text-lg font-bold ${metric.status === "ok" ? "text-navy" : "text-muted-foreground"}`}>{metricValue(metric, currency)}</dd>
-            {metric.status !== "ok" && metric.reason ? <p className="mt-1 text-xs text-muted-foreground">{metric.reason}</p> : null}
+            <dd>
+              <span className={`mt-1 block text-lg font-bold ${metric.status === "ok" ? "text-navy" : "text-muted-foreground"}`}>{metricValue(metric, currency)}</span>
+              {metric.status !== "ok" && metric.reason ? <span className="mt-1 block text-xs text-muted-foreground">{metric.reason}</span> : null}
             <details className="mt-1 text-xs text-muted-foreground">
               <summary className="cursor-pointer">Formula</summary>
               <p className="mt-1">{metric.formula}</p>
@@ -41,6 +42,7 @@ export function MetricGrid({ metrics, currency }: { metrics: Record<string, Metr
                   .join(" · ")}
               </p>
             </details>
+            </dd>
           </div>
         );
       })}

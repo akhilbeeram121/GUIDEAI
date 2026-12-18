@@ -3,7 +3,7 @@
 from apps.agents.intents import classify_intent
 from apps.agents.models import AgentExecution
 from apps.conversations.models import Conversation
-from tests.conftest import bakery_onboarded, data
+from tests.conftest import add_assumption, bakery_onboarded, data
 
 
 def new_chat(client, business_id):
@@ -108,3 +108,14 @@ def test_conversations_are_isolated(client, other_client, library):
     assert other_client.post(f"/api/conversations/{chat}/messages/", {"content": "hi"}, format="json").status_code == 404
     assert other_client.post("/api/conversations/", {"business_id": business_id}, format="json").status_code == 404
     assert Conversation.objects.filter(id=chat).exists()
+
+
+def test_missing_volume_question_does_not_repeat_the_unit(client, library):
+    # Found by the browser test: figures saved from chat (product "loaf") produced "How many loaves of loaf…".
+    business_id = bakery_onboarded(client)["business"]["id"]
+    add_assumption(client, business_id, "price", "Selling price — loaf", "40", product="loaf", unit="per loaf")
+    add_assumption(client, business_id, "variable_cost", "Variable cost — loaf", "20", product="loaf", unit="per loaf")
+    reply = ask(client, new_chat(client, business_id), "Can I profit at this price?")
+    assert "contributes ₹20.00" in reply["content"]
+    assert "loaves of loaf" not in reply["content"]
+    assert "How many loaves do you expect to sell per month?" in reply["content"]

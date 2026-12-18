@@ -105,7 +105,10 @@ function Thread({ conversationId, businessId }: { conversationId: string; busine
     onError: (e) => toast.error(errorMessage(e)),
   });
   const messages = conversation.data?.messages ?? [];
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages.length]);
+  useEffect(() => {
+    // Block body: newer browsers return a Promise from scrollIntoView, which React must not receive as a cleanup.
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
   if (conversation.isLoading) return <LoadingBlock rows={2} />;
   if (conversation.error) return <ErrorState error={conversation.error} onRetry={() => conversation.refetch()} />;
   return (

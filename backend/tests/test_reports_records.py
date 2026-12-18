@@ -113,3 +113,10 @@ def test_calculator_endpoint(client, library):
     assert result["sensitivity"]
     negative = client.post(f"/api/businesses/{business_id}/calculate/", {"price": "-5", "variable_cost": "1"}, format="json")
     assert negative.status_code == 400
+
+
+def test_cash_flow_for_a_new_business_has_zero_opening_cash(client, library):
+    # Found by the browser test: the first cash-flow request for a new business returned HTTP 500.
+    business_id = bakery_onboarded(client)["business"]["id"]
+    flow = data(client.get(f"/api/businesses/{business_id}/cash-flow/"))
+    assert flow["opening_cash"] == "0.00" and flow["closing_cash"] == "0.00"

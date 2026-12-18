@@ -6,11 +6,15 @@
  * --primary uses the same hue at a slightly deeper value (#0066D6, 5.4:1) for
  * button fills and small link text; #0078FF (--brand-blue) is used for focus
  * rings, highlights, charts and large elements. Orange carries dark text only.
+ * Small orange text on light backgrounds uses --brand-orange-text (#A85400, 5.1:1).
+ * Secondary text uses #5F6B7D, a slightly deeper #64748B (--brand-gray), so it also
+ * meets 4.5:1 on the tinted panels (#F6F4EF, #EEF3FB).
  */
 :root {
   --brand-navy: #0a3d91;
   --brand-blue: #0078ff;
   --brand-orange: #ff8a00;
+  --brand-orange-text: #a85400;
   --brand-canvas: #faf9f6;
   --brand-gray: #64748b;
 
@@ -26,7 +30,7 @@
   --secondary: #eef3fb;
   --secondary-foreground: #0a3d91;
   --muted: #f3f2ee;
-  --muted-foreground: #64748b;
+  --muted-foreground: #5f6b7d;
   --accent: #ff8a00;
   --accent-foreground: #1b1300;
   --destructive: #c62828;

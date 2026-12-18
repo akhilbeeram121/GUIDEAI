@@ -14,8 +14,9 @@ export function Logo({ className, light }: { className?: string; light?: boolean
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark />
-      <span className={cn("text-lg font-bold tracking-tight", light ? "text-white" : "text-navy")}>
-        Guid<span className="text-orange">AI</span>
+      {/* text-xl bold is "large text" (3:1), so brand orange stays legible on navy; light backgrounds use the text-safe orange. */}
+      <span className={cn("text-xl font-bold tracking-tight", light ? "text-white" : "text-navy")}>
+        Guid<span className={light ? "text-orange" : "text-orange-text"}>AI</span>
       </span>
     </span>
   );

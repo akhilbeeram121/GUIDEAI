@@ -56,8 +56,8 @@ function BusinessSwitcher({ businessId }: { businessId?: string }) {
       <DropdownMenuTrigger asChild>
         <button
           className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-blue"
-          aria-label="Switch business"
         >
+          <span className="sr-only">Switch business: </span>
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange text-sm font-bold text-[#1b1300]">{(current?.name ?? "G").slice(0, 1).toUpperCase()}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{current?.name ?? "Choose a business"}</span>
@@ -93,7 +93,7 @@ function SidebarContent({ businessId, onNavigate }: { businessId?: string; onNav
         <nav aria-label="Business navigation" className="scrollbar-thin -mx-1 flex-1 space-y-5 overflow-y-auto px-1">
           {NAV.map((group) => (
             <div key={group.heading}>
-              <p className="mb-1.5 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/50">{group.heading}</p>
+              <p className="mb-1.5 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70">{group.heading}</p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => (
                   <li key={item.label}>
@@ -150,7 +150,8 @@ function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="gap-2 px-2" aria-label="Account menu">
+        <Button variant="ghost" className="gap-2 px-2">
+          <span className="sr-only">Account menu: </span>
           <span className="grid size-8 place-items-center rounded-full bg-secondary text-sm font-semibold text-navy">{(user?.full_name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
           <span className="hidden max-w-36 truncate text-sm font-medium md:inline">{user?.full_name || user?.email}</span>
           <ChevronDown className="hidden md:inline" />
@@ -182,7 +183,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const status = useSystemStatus();
-  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
   useEffect(() => {
     if (businessId) localStorage.setItem("guidai.activeBusiness", businessId);
   }, [businessId]);
@@ -215,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NotificationBell />
           <UserMenu />
         </header>
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

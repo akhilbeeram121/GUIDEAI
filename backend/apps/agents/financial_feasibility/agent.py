@@ -37,6 +37,13 @@ def _dec(value: Any) -> Decimal | None:
     return Decimal(str(value))
 
 
+
+def _of(name: str, unit: str) -> str:
+    """" of Bread" — omitted when the product is named after its unit ("loaf"), to avoid "loaves of loaf"."""
+    if name.strip().lower() in {unit.strip().lower(), pluralize(unit).strip().lower()}:
+        return ""
+    return f" of {name}"
+
 class FinancialFeasibilityAgent(BaseAgent):
     key = "financial_feasibility"
     label = "Financial Feasibility"
@@ -161,12 +168,12 @@ class FinancialFeasibilityAgent(BaseAgent):
                 warnings.append(f"{name}: invalid {exc.field} — {exc.message}")
                 continue
             if entry["price"] is None:
-                missing_inputs.append(MissingInput(f"price:{name}", f"What is the selling price per {unit} of {name}?", "Needed for contribution."))
+                missing_inputs.append(MissingInput(f"price:{name}", f"What is the selling price per {unit}{_of(name, unit)}?", "Needed for contribution."))
             if entry["variable_cost"] is None:
-                missing_inputs.append(MissingInput(f"variable_cost:{name}", f"What is the variable cost per {unit} of {name}?", "Needed for contribution."))
+                missing_inputs.append(MissingInput(f"variable_cost:{name}", f"What is the variable cost per {unit}{_of(name, unit)}?", "Needed for contribution."))
             if entry["units"] is None:
                 missing_inputs.append(
-                    MissingInput(f"volume:{name}", f"How many {pluralize(unit)} of {name} do you expect to sell per month?", "Revenue and break-even comparisons need expected volume.", blocks="section")
+                    MissingInput(f"volume:{name}", f"How many {pluralize(unit)}{_of(name, unit)} do you expect to sell per month?", "Revenue and break-even comparisons need expected volume.", blocks="section")
                 )
             output = {
                 "product": name,

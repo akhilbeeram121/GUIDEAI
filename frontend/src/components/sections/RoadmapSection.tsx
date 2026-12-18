@@ -54,7 +54,7 @@ export function RoadmapTimeline({ plan, statuses }: { plan: any; statuses?: Map<
                       ) : null}
                       <div className="mt-2 flex flex-wrap gap-1">
                         {task.source_refs?.map((ref: any, i: number) => (
-                          <Badge key={i} tone="outline" title={ref.label}>
+                          <Badge key={i} tone="outline" title={ref.label} className="max-w-full whitespace-normal break-words text-left">
                             {ref.type}: {ref.label.slice(0, 40)}
                           </Badge>
                         ))}

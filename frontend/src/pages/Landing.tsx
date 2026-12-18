@@ -122,7 +122,7 @@ export function Landing() {
             <ol className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               {LOOP.map((step, i) => (
                 <li key={step} className="rounded-xl border border-border bg-background p-3">
-                  <span className="text-xs font-semibold text-orange">0{i + 1}</span>
+                  <span className="text-xs font-semibold text-orange-text">0{i + 1}</span>
                   <p className="mt-1 font-semibold text-navy">{step}</p>
                 </li>
               ))}

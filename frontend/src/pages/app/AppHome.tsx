@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, Plus } from "lucide-react";
+import { useEffect } from "react";
 import { Link, Navigate } from "react-router";
 
 import { EmptyState, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
@@ -16,17 +17,22 @@ const ONBOARDING_LABEL: Record<string, string> = {
   confirmed: "Profile confirmed",
 };
 
+function AutoOpen({ to }: { to: string }) {
+  useEffect(() => {
+    sessionStorage.setItem("guidai.autoOpened", "1");
+  }, []);
+  return <Navigate to={to} replace />;
+}
+
 export default function AppHome() {
   const { data, isLoading, error, refetch } = useBusinesses();
   if (isLoading) return <LoadingBlock label="Loading your businesses" />;
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   const businesses = data ?? [];
-  const remembered = localStorage.getItem("guidai.activeBusiness");
-  if (businesses.length === 1 || (remembered && businesses.some((b) => b.id === remembered) && sessionStorage.getItem("guidai.autoOpened") !== "1")) {
-    const target = businesses.find((b) => b.id === remembered) ?? businesses[0];
-    sessionStorage.setItem("guidai.autoOpened", "1");
-    return <Navigate to={target.onboarding_status === "confirmed" ? `/app/b/${target.id}` : `/app/b/${target.id}/onboarding`} replace />;
-  }
+  // Open the only business, or once per browser session the last active one (rendering stays free of side effects).
+  const remembered = businesses.find((b) => b.id === localStorage.getItem("guidai.activeBusiness"));
+  const target = businesses.length === 1 ? businesses[0] : sessionStorage.getItem("guidai.autoOpened") !== "1" ? remembered : undefined;
+  if (target) return <AutoOpen to={target.onboarding_status === "confirmed" ? `/app/b/${target.id}` : `/app/b/${target.id}/onboarding`} />;
   return (
     <div>
       <PageHeader

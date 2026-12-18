@@ -385,7 +385,8 @@ function Actuals({ businessId, currency }: { businessId: string; currency: strin
             ) : flow.error ? (
               <ErrorState error={flow.error} />
             ) : flow.data ? (
-              <dl className="grid grid-cols-2 gap-3 text-sm" aria-live="polite">
+              <div className="space-y-3" aria-live="polite">
+              <dl className="grid grid-cols-2 gap-3 text-sm">
                 {(
                   [
                     ["Opening cash", flow.data.opening_cash],
@@ -407,10 +408,11 @@ function Actuals({ businessId, currency }: { businessId: string; currency: strin
                     {money(flow.data.closing_cash, currency, { decimals: 2 })}
                   </dd>
                 </div>
-                <p className="col-span-2 text-xs text-muted-foreground">
-                  Excluded: {flow.data.excluded_unsettled_records} unpaid/unreceived · {flow.data.excluded_estimate_records} estimate(s). {flow.data.formulas.closing_cash}
-                </p>
               </dl>
+              <p className="text-xs text-muted-foreground">
+                Excluded: {flow.data.excluded_unsettled_records} unpaid/unreceived · {flow.data.excluded_estimate_records} estimate(s). {flow.data.formulas.closing_cash}
+              </p>
+              </div>
             ) : null}
           </CardContent>
         </Card>

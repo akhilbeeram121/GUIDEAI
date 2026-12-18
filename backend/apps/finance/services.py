@@ -16,6 +16,8 @@ from apps.finance.models import CashBook, FinancialAssumption, FinancialRecord
 
 def cash_book(workspace) -> CashBook:
     book, _ = CashBook.objects.get_or_create(workspace=workspace)
+    # A newly created row still holds the Python default (int 0) until it is reloaded.
+    book.opening_balance = Decimal(str(book.opening_balance))
     return book
 
 

@@ -242,8 +242,9 @@ export default function Tasks() {
                         <button
                           className="flex w-full flex-col gap-2 p-4 text-left transition hover:bg-[#fbfaf7] focus-visible:outline-2 focus-visible:outline-ring sm:flex-row sm:items-start sm:justify-between"
                           onClick={() => setEditing(task)}
-                          aria-label={`Edit task ${task.title}`}
+                          data-task-title={task.title}
                         >
+                          <span className="sr-only">Edit task </span>
                           <span className="flex min-w-0 gap-3">
                             <Icon className={cn("mt-0.5 size-5 shrink-0", task.status === "completed" ? "text-success" : task.status === "blocked" ? "text-destructive" : "text-muted-foreground")} aria-hidden="true" />
                             <span className="min-w-0">

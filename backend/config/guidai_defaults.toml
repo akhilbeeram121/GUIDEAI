@@ -19,14 +19,14 @@ daily_search_calls_per_user = 100
 llm_max_output_tokens = 1800
 
 [forecast]
-# PRD §27.5 editable pilot thresholds. Tests: tests/test_forecasting.py
+# PRD §27.5 editable pilot thresholds. Tests: tests/test_phase3.py
 min_consecutive_months = 12
 moving_average_window = 3
 backtest_months = 3
 
 [requirements]
 # Official records older than this are flagged for review before reuse (PRD §27.5.1).
-# Tests: tests/test_requirements.py, tests/test_notifications.py
+# Tests: tests/test_requirements_rag.py, tests/test_phase3.py
 stale_after_days = 90
 
 [finance.scenarios]

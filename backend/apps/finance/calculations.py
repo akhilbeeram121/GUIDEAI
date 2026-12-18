@@ -529,6 +529,7 @@ class CashRecord:
 
 
 def cash_flow_summary(opening_balance: Decimal, records: Iterable[CashRecord], currency: str) -> dict[str, Any]:
+    opening_balance = Decimal(str(opening_balance))
     received = ZERO
     paid = ZERO
     excluded_unsettled = 0

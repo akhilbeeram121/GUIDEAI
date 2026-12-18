@@ -1,0 +1,46 @@
+/*
+ * GuidAI visual tokens (owner-editable, PRD §7.2 / §30).
+ * Brand: Navy #0A3D91 · Interactive Blue #0078FF · Accent Orange #FF8A00 · Background #FAF9F6 · Secondary text #64748B
+ *
+ * Accessibility note: #0078FF on white is 4.1:1, below WCAG AA for small text.
+ * --primary uses the same hue at a slightly deeper value (#0066D6, 5.4:1) for
+ * button fills and small link text; #0078FF (--brand-blue) is used for focus
+ * rings, highlights, charts and large elements. Orange carries dark text only.
+ */
+:root {
+  --brand-navy: #0a3d91;
+  --brand-blue: #0078ff;
+  --brand-orange: #ff8a00;
+  --brand-canvas: #faf9f6;
+  --brand-gray: #64748b;
+
+  --background: #faf9f6;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0066d6;
+  --primary-hover: #0057b8;
+  --primary-foreground: #ffffff;
+  --secondary: #eef3fb;
+  --secondary-foreground: #0a3d91;
+  --muted: #f3f2ee;
+  --muted-foreground: #64748b;
+  --accent: #ff8a00;
+  --accent-foreground: #1b1300;
+  --destructive: #c62828;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --border: #e5e3dc;
+  --input: #d9d6cc;
+  --ring: #0078ff;
+  --radius: 0.8rem;
+
+  --chart-1: #0078ff;
+  --chart-2: #0a3d91;
+  --chart-3: #ff8a00;
+  --chart-4: #15803d;
+  --chart-5: #94a3b8;
+}

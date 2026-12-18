@@ -1,0 +1,87 @@
+{
+  "_notice": "DEMO DATA ONLY. These fictional results exist for local demo mode and automated tests (GUIDAI_DEMO_MODE=true). They are not real research. Every item is labelled 'Demo data' in the UI and in exports. URLs use the reserved example.org domain (RFC 2606).",
+  "buckets": {
+    "competitors": {
+      "match": [
+        "competitor",
+        "competitors",
+        "near me",
+        "nearby",
+        "best ",
+        "top ",
+        "bakeries in",
+        "bakery in",
+        "shops in",
+        "stores in",
+        "sellers"
+      ],
+      "results": [
+        {
+          "title": "Demo Bakery One — fictional neighbourhood bakery",
+          "url": "https://example.org/guidai-demo/competitors/demo-bakery-one",
+          "snippet": "Demo Bakery One is a fictional bakery used for demo mode. Its demo menu page lists plain bread at ₹45 per loaf and fresh cream cakes. It offers walk-in sales and WhatsApp orders.",
+          "publisher": "example.org (demo)"
+        },
+        {
+          "title": "Demo Cake Studio — fictional custom cake shop",
+          "url": "https://example.org/guidai-demo/competitors/demo-cake-studio",
+          "snippet": "Demo Cake Studio is a fictional shop for demo mode that takes custom birthday cake orders through Instagram and delivers within the city.",
+          "publisher": "example.org (demo)"
+        },
+        {
+          "title": "Top bakeries directory (demo listing page)",
+          "url": "https://example.org/guidai-demo/directory/bakeries",
+          "snippet": "A fictional directory page listing several bakeries without prices. Used to show how directory pages are treated as leads, not competitor facts.",
+          "publisher": "example.org (demo)"
+        }
+      ]
+    },
+    "market": {
+      "match": [
+        "demand",
+        "market",
+        "trend",
+        "trends",
+        "customers",
+        "consumer",
+        "segment",
+        "growth",
+        "industry"
+      ],
+      "results": [
+        {
+          "title": "Demo report: packaged bread and cake demand trends",
+          "url": "https://example.org/guidai-demo/market/bakery-demand-trends",
+          "snippet": "This fictional demo report states that demand for fresh bakery products in mid-sized cities is rising, with weekend cake orders forming a growing share of sales.",
+          "publisher": "example.org (demo)",
+          "published": "2026-10-01"
+        },
+        {
+          "title": "Demo survey: what office workers buy for breakfast",
+          "url": "https://example.org/guidai-demo/market/office-breakfast-survey",
+          "snippet": "A fictional demo survey reports that office workers prefer quick breakfast items such as puffs and buns bought near their workplace.",
+          "publisher": "example.org (demo)",
+          "published": "2026-08-15"
+        },
+        {
+          "title": "Demo article: rising ingredient costs for small bakeries",
+          "url": "https://example.org/guidai-demo/market/ingredient-costs",
+          "snippet": "This fictional demo article says flour and butter prices increased this year, which is a barrier for small bakeries with thin margins.",
+          "publisher": "example.org (demo)",
+          "published": "2026-11-20"
+        }
+      ]
+    },
+    "general": {
+      "match": [],
+      "results": [
+        {
+          "title": "Demo overview: small business setup checklist",
+          "url": "https://example.org/guidai-demo/general/setup-checklist",
+          "snippet": "A fictional demo overview describing common steps when starting a small business, such as costing products and testing demand before a launch.",
+          "publisher": "example.org (demo)"
+        }
+      ]
+    }
+  }
+}

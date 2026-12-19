@@ -376,6 +376,19 @@ class FollowupService:
         items = []
         if version:
             items.append({"id": f"profile:{version.revision}", "label": "Confirmed profile", "content": version.data})
+        assumptions = list(
+            FinancialAssumption.objects.filter(workspace=self.workspace).values(
+                "category", "label", "product", "amount", "unit", "source_type"
+            )
+        )
+        if assumptions:
+            items.append(
+                {
+                    "id": "financial_assumptions:current",
+                    "label": "Saved financial assumptions",
+                    "content": [{**a, "amount": str(a["amount"])} for a in assumptions],
+                }
+            )
         for module in (MARKET, COMPETITORS, FINANCE, REQUIREMENTS):
             saved = _latest_module_output(self.workspace, module)
             if saved:

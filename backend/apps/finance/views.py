@@ -14,7 +14,14 @@ from apps.analytics.events import track
 from apps.common.envelope import envelope
 from apps.common.scoping import WorkspaceScopedMixin, owned
 from apps.common.throttles import UserScopedThrottle
-from apps.finance.calculations import FinanceInputError, UnitEconomicsInputs, compute_sensitivity, compute_unit_economics
+from apps.finance.calculations import (
+    FinanceInputError,
+    UnitEconomicsInputs,
+    compute_sensitivity,
+    compute_sensitivity_range,
+    compute_unit_economics,
+)
+from apps.finance.loans import evaluate_loan_options
 from apps.finance.models import FinancialAssumption, FinancialRecord, MonthlyBusinessPlan, ProgressRecord
 from apps.finance.services import cash_book, cash_flow, performance, plan_vs_actual_summary
 
@@ -127,6 +134,127 @@ class AssumptionDetailView(APIView):
     def delete(self, request, assumption_id):
         owned(FinancialAssumption, request, assumption_id, require_financials=True).delete()
         return envelope({"deleted": True})
+
+
+class SensitivitySerializer(serializers.Serializer):
+    price = serializers.DecimalField(max_digits=18, decimal_places=4, required=False, allow_null=True)
+    variable_cost = serializers.DecimalField(max_digits=18, decimal_places=4, required=False, allow_null=True)
+    units = serializers.DecimalField(max_digits=18, decimal_places=4, required=False, allow_null=True)
+    fixed_costs = serializers.DecimalField(max_digits=18, decimal_places=4, required=False, allow_null=True)
+    wastage_percent = serializers.DecimalField(max_digits=6, decimal_places=3, required=False, allow_null=True)
+    unit_label = serializers.CharField(max_length=40, required=False, default="unit")
+    max_percent = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, default=Decimal("20"))
+    step_percent = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, default=Decimal("5"))
+
+
+class LoanOptionsSerializer(serializers.Serializer):
+    principal = serializers.DecimalField(max_digits=18, decimal_places=2, required=False, allow_null=True)
+    annual_rate_percent = serializers.DecimalField(max_digits=6, decimal_places=3, required=False, allow_null=True)
+    tenure_months = serializers.IntegerField(min_value=1, max_value=360, required=False, default=36)
+    moratorium_months = serializers.IntegerField(min_value=0, max_value=36, required=False, default=0)
+
+
+class SensitivityView(WorkspaceScopedMixin, APIView):
+    require_financials = True
+    throttle_classes = [UserScopedThrottle]
+    throttle_scope = "financial"
+
+    @extend_schema(request=SensitivitySerializer, summary="Price and volume sensitivity curve (±20%) and 5×5 profit matrix")
+    def post(self, request, business_id):
+        workspace = self.get_workspace()
+        serializer = SensitivitySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        max_pct = data.get("max_percent") or Decimal("20")
+        step_pct = data.get("step_percent") or Decimal("5")
+        if max_pct <= 0 or max_pct > Decimal("50"):
+            raise ValidationError({"max_percent": ["Range must be between 1% and 50%."]})
+        if step_pct <= 0 or step_pct > max_pct:
+            raise ValidationError({"step_percent": ["Step must be positive and no larger than the range."]})
+        wastage = data.get("wastage_percent")
+        inputs = UnitEconomicsInputs(
+            price=data.get("price"),
+            variable_cost=data.get("variable_cost"),
+            units=data.get("units"),
+            fixed_costs=data.get("fixed_costs"),
+            wastage_rate=(wastage / 100) if wastage else None,
+            currency=workspace.currency,
+            unit_label=data.get("unit_label") or "unit",
+        )
+        try:
+            payload = compute_sensitivity_range(inputs, max_pct=max_pct, step_pct=step_pct)
+        except FinanceInputError as exc:
+            raise ValidationError({exc.field: [exc.message]})
+        return envelope(payload)
+
+
+def _loan_context(workspace):
+    """Derive suggested principal, startup total, funding gap, and monthly operating profit."""
+    from apps.businesses.services import latest_version
+    from apps.finance.services import estimated_monthly
+
+    version = latest_version(workspace)
+    profile = version.data if version else {}
+    assumptions = list(FinancialAssumption.objects.filter(workspace=workspace))
+    startup_total = sum((a.amount for a in assumptions if a.category in {"startup_cost", "working_capital"}), Decimal("0"))
+    startup_val = startup_total if startup_total > 0 else None
+    budget_raw = (profile.get("budget") or {}).get("amount")
+    budget_val = Decimal(str(budget_raw)) if budget_raw not in (None, "") else None
+    fixed_total = sum((a.amount for a in assumptions if a.category == "fixed_cost"), Decimal("0"))
+    reserve = fixed_total * Decimal("3") if fixed_total > 0 else Decimal("0")
+    funding_gap = None
+    if startup_val is not None and budget_val is not None:
+        gap = startup_val + reserve - budget_val
+        funding_gap = gap if gap > 0 else Decimal("0")
+    est = estimated_monthly(workspace)
+    monthly_op = None
+    if est["revenue"] is not None and est["costs"] is not None:
+        monthly_op = est["revenue"] - est["costs"]
+    return profile, startup_val, funding_gap, monthly_op
+
+
+class LoanOptionsView(WorkspaceScopedMixin, APIView):
+    require_financials = True
+    throttle_classes = [UserScopedThrottle]
+    throttle_scope = "financial"
+
+    def _compute(self, request, business_id, params):
+        workspace = self.get_workspace()
+        serializer = LoanOptionsSerializer(data=params)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        profile, startup_val, funding_gap, monthly_op = _loan_context(workspace)
+        principal = data.get("principal")
+        if principal is None:
+            if funding_gap is not None and funding_gap > 0:
+                principal = funding_gap
+            elif startup_val is not None and startup_val > 0:
+                principal = startup_val
+            else:
+                principal = Decimal("200000")
+        try:
+            payload = evaluate_loan_options(
+                profile=profile,
+                principal=principal,
+                annual_rate_percent=data.get("annual_rate_percent"),
+                tenure_months=data.get("tenure_months", 36),
+                moratorium_months=data.get("moratorium_months", 0),
+                monthly_operating_profit=monthly_op,
+                startup_total=startup_val,
+                funding_gap=funding_gap,
+                currency=workspace.currency,
+            )
+        except FinanceInputError as exc:
+            raise ValidationError({exc.field: [exc.message]})
+        return envelope(payload)
+
+    @extend_schema(summary="Suggested EMI and loan options derived from business profile")
+    def get(self, request, business_id):
+        return self._compute(request, business_id, request.query_params)
+
+    @extend_schema(request=LoanOptionsSerializer, summary="Calculate EMI schedule and evaluate Indian business loan options")
+    def post(self, request, business_id):
+        return self._compute(request, business_id, request.data)
 
 
 class CalculateView(WorkspaceScopedMixin, APIView):

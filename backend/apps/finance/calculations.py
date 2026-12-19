@@ -429,6 +429,272 @@ def compute_sensitivity(base: UnitEconomicsInputs, step: Decimal) -> list[dict[s
     return rows
 
 
+def compute_sensitivity_range(
+    base: UnitEconomicsInputs,
+    max_pct: Decimal = Decimal("20"),
+    step_pct: Decimal = Decimal("5"),
+) -> dict[str, Any]:
+    """Compute ±max_pct sensitivity curves, corner impacts, and a 5x5 price×volume matrix."""
+    if base.price is None or base.variable_cost is None or base.units is None or base.fixed_costs is None:
+        missing = [
+            name
+            for name in ("price", "variable_cost", "units", "fixed_costs")
+            if getattr(base, name) is None
+        ]
+        return {"available": False, "missing": missing, "series": [], "corners": [], "matrix": None}
+
+    base_res = compute_unit_economics(base)
+    base_op = base_res.metrics.get("operating_profit")
+    base_rev = base_res.metrics.get("revenue")
+    base_cpu = base_res.metrics.get("contribution_per_unit")
+    base_beu = base_res.metrics.get("break_even_units")
+    if base_op is None or base_op.value is None or base_rev is None or base_rev.value is None:
+        return {"available": False, "missing": [], "series": [], "corners": [], "matrix": None}
+
+    def _run_case(price_pct: Decimal, volume_pct: Decimal) -> dict[str, Any]:
+        changed = UnitEconomicsInputs(
+            price=base.price * (Decimal(1) + price_pct / HUNDRED),
+            variable_cost=base.variable_cost,
+            units=base.units * (Decimal(1) + volume_pct / HUNDRED),
+            fixed_costs=base.fixed_costs,
+            wastage_rate=base.wastage_rate,
+            currency=base.currency,
+            unit_label=base.unit_label,
+            period=base.period,
+        )
+        res = compute_unit_economics(changed)
+        op = res.metrics.get("operating_profit")
+        rev = res.metrics.get("revenue")
+        beu = res.metrics.get("break_even_units")
+        op_val = op.value if op and op.value is not None else ZERO
+        rev_val = rev.value if rev and rev.value is not None else ZERO
+        return {
+            "price_change_percent": int(price_pct),
+            "volume_change_percent": int(volume_pct),
+            "price": decimal_str(changed.price),
+            "units": decimal_str(changed.units, 2),
+            "revenue": decimal_str(rev_val),
+            "operating_profit": decimal_str(op_val),
+            "delta_vs_base": decimal_str(op_val - base_op.value),
+            "break_even_units": decimal_str(beu.value, 0) if beu and beu.status == "ok" and beu.value is not None else None,
+        }
+
+    # Build symmetric percentage steps from -max_pct to +max_pct
+    pcts: list[Decimal] = []
+    cur = -max_pct
+    while cur <= max_pct:
+        pcts.append(cur)
+        cur += step_pct
+
+    series = []
+    for pct in pcts:
+        p_case = _run_case(pct, ZERO)
+        v_case = _run_case(ZERO, pct)
+        series.append(
+            {
+                "change_percent": int(pct),
+                "label": "Base" if pct == 0 else f"{'+' if pct > 0 else ''}{int(pct)}%",
+                "price_value": p_case["price"],
+                "price_revenue": p_case["revenue"],
+                "price_operating_profit": p_case["operating_profit"],
+                "price_delta": p_case["delta_vs_base"],
+                "price_break_even_units": p_case["break_even_units"],
+                "volume_value": v_case["units"],
+                "volume_revenue": v_case["revenue"],
+                "volume_operating_profit": v_case["operating_profit"],
+                "volume_delta": v_case["delta_vs_base"],
+                "volume_break_even_units": v_case["break_even_units"],
+            }
+        )
+
+    half = max_pct / Decimal(2)
+    grid_pcts = [-max_pct, -half, ZERO, half, max_pct]
+    matrix_rows = []
+    for p_pct in grid_pcts:
+        cells = []
+        for v_pct in grid_pcts:
+            cell = _run_case(p_pct, v_pct)
+            cell["is_base"] = p_pct == 0 and v_pct == 0
+            cells.append(cell)
+        matrix_rows.append({"price_change_percent": int(p_pct), "cells": cells})
+
+    corners = [
+        {"key": "price_down", "label": f"Price -{int(max_pct)}%", "driver": "price", **_run_case(-max_pct, ZERO)},
+        {"key": "price_up", "label": f"Price +{int(max_pct)}%", "driver": "price", **_run_case(max_pct, ZERO)},
+        {"key": "volume_down", "label": f"Volume -{int(max_pct)}%", "driver": "volume", **_run_case(ZERO, -max_pct)},
+        {"key": "volume_up", "label": f"Volume +{int(max_pct)}%", "driver": "volume", **_run_case(ZERO, max_pct)},
+        {"key": "both_down", "label": f"Both -{int(max_pct)}%", "driver": "both", **_run_case(-max_pct, -max_pct)},
+        {"key": "both_up", "label": f"Both +{int(max_pct)}%", "driver": "both", **_run_case(max_pct, max_pct)},
+    ]
+
+    price_swing = abs(Decimal(corners[1]["delta_vs_base"]))
+    volume_swing = abs(Decimal(corners[3]["delta_vs_base"]))
+    if price_swing > volume_swing:
+        takeaway = (
+            f"Operating profit is more sensitive to price (±{int(max_pct)}% swings profit by "
+            f"{decimal_str(price_swing)}) than to volume (±{int(max_pct)}% swings profit by "
+            f"{decimal_str(volume_swing)}), because price changes flow 100% into contribution while extra units still carry variable cost."
+        )
+    elif volume_swing > price_swing:
+        takeaway = (
+            f"Operating profit is more sensitive to volume (±{int(max_pct)}% swings profit by "
+            f"{decimal_str(volume_swing)}) than to price (±{int(max_pct)}% swings profit by "
+            f"{decimal_str(price_swing)})."
+        )
+    else:
+        takeaway = f"Price and volume have an equal impact on operating profit at ±{int(max_pct)}%."
+
+    return {
+        "available": True,
+        "currency": base.currency,
+        "unit_label": base.unit_label or "unit",
+        "range_percent": int(max_pct),
+        "step_percent": int(step_pct),
+        "base": {
+            "price": decimal_str(base.price),
+            "variable_cost": decimal_str(base.variable_cost),
+            "units": decimal_str(base.units, 2),
+            "fixed_costs": decimal_str(base.fixed_costs),
+            "wastage_percent": decimal_str((base.wastage_rate or ZERO) * HUNDRED, 2),
+            "contribution_per_unit": decimal_str(base_cpu.value) if base_cpu and base_cpu.value is not None else None,
+            "revenue": decimal_str(base_rev.value),
+            "operating_profit": decimal_str(base_op.value),
+            "break_even_units": decimal_str(base_beu.value, 0) if base_beu and base_beu.status == "ok" and base_beu.value is not None else None,
+        },
+        "series": series,
+        "corners": corners,
+        "matrix": {
+            "volume_percents": [int(p) for p in grid_pcts],
+            "price_percents": [int(p) for p in grid_pcts],
+            "rows": matrix_rows,
+        },
+        "takeaway": takeaway,
+        "formulas": {
+            "operating_profit": FORMULAS["operating_profit"],
+            "note": "Each driver is varied independently from -20% to +20% while holding the other inputs constant. The matrix varies both price and volume together.",
+        },
+    }
+
+
+def compute_emi(
+    principal: Decimal,
+    annual_rate_percent: Decimal,
+    tenure_months: int,
+    moratorium_months: int = 0,
+) -> dict[str, Any]:
+    """Compute reducing-balance EMI and amortization schedule using Decimal arithmetic."""
+    principal = Decimal(str(principal))
+    annual_rate_percent = Decimal(str(annual_rate_percent))
+    if principal <= 0:
+        raise FinanceInputError("principal", "Loan amount must be greater than zero.")
+    if annual_rate_percent < 0 or annual_rate_percent > Decimal("60"):
+        raise FinanceInputError("annual_rate_percent", "Interest rate must be between 0% and 60% per annum.")
+    if tenure_months < 1 or tenure_months > 360:
+        raise FinanceInputError("tenure_months", "Tenure must be between 1 and 360 months.")
+    if moratorium_months < 0 or moratorium_months > 36:
+        raise FinanceInputError("moratorium_months", "Moratorium must be between 0 and 36 months.")
+
+    monthly_rate = annual_rate_percent / (Decimal("12") * HUNDRED)
+    if monthly_rate == 0:
+        emi = principal / Decimal(tenure_months)
+    else:
+        # Use high-precision Decimal power for reducing-balance EMI: P * r * (1+r)^n / ((1+r)^n - 1)
+        one_plus_r_n = (Decimal(1) + monthly_rate) ** tenure_months
+        emi = principal * monthly_rate * one_plus_r_n / (one_plus_r_n - Decimal(1))
+
+    two_dp = Decimal("0.01")
+    principal = principal.quantize(two_dp)
+    moratorium_monthly_interest = (principal * monthly_rate).quantize(two_dp) if moratorium_months > 0 else ZERO
+    moratorium_total_interest = moratorium_monthly_interest * Decimal(moratorium_months)
+    emi_display = emi.quantize(two_dp)
+
+    balance = principal
+    total_interest = moratorium_total_interest
+    monthly_schedule: list[dict[str, Any]] = []
+    yearly_buckets: dict[int, dict[str, Decimal]] = {}
+
+    for m in range(1, moratorium_months + 1):
+        year = (m - 1) // 12 + 1
+        bucket = yearly_buckets.setdefault(year, {"opening": balance, "principal": ZERO, "interest": ZERO, "payment": ZERO, "closing": balance})
+        bucket["interest"] += moratorium_monthly_interest
+        bucket["payment"] += moratorium_monthly_interest
+        bucket["closing"] = balance
+        monthly_schedule.append(
+            {
+                "month": m,
+                "phase": "moratorium",
+                "opening_balance": decimal_str(balance),
+                "payment": decimal_str(moratorium_monthly_interest),
+                "principal": decimal_str(ZERO),
+                "interest": decimal_str(moratorium_monthly_interest),
+                "closing_balance": decimal_str(balance),
+            }
+        )
+
+    for idx in range(1, tenure_months + 1):
+        m = moratorium_months + idx
+        interest = (balance * monthly_rate).quantize(two_dp)
+        if idx == tenure_months:
+            principal_paid = balance
+            payment = principal_paid + interest
+            closing = ZERO
+        else:
+            payment = emi_display
+            principal_paid = payment - interest
+            if principal_paid > balance:
+                principal_paid = balance
+                payment = principal_paid + interest
+            closing = balance - principal_paid
+        total_interest += interest
+        year = (m - 1) // 12 + 1
+        bucket = yearly_buckets.setdefault(year, {"opening": balance, "principal": ZERO, "interest": ZERO, "payment": ZERO, "closing": closing})
+        bucket["principal"] += principal_paid
+        bucket["interest"] += interest
+        bucket["payment"] += payment
+        bucket["closing"] = closing
+        monthly_schedule.append(
+            {
+                "month": m,
+                "phase": "repayment",
+                "opening_balance": decimal_str(balance),
+                "payment": decimal_str(payment),
+                "principal": decimal_str(principal_paid),
+                "interest": decimal_str(interest),
+                "closing_balance": decimal_str(closing),
+            }
+        )
+        balance = closing
+
+    total_payment = principal + total_interest
+    interest_share = (total_interest / total_payment * HUNDRED) if total_payment > 0 else ZERO
+    yearly_schedule = [
+        {
+            "year": year,
+            "opening_balance": decimal_str(vals["opening"]),
+            "payment": decimal_str(vals["payment"]),
+            "principal": decimal_str(vals["principal"]),
+            "interest": decimal_str(vals["interest"]),
+            "closing_balance": decimal_str(vals["closing"]),
+        }
+        for year, vals in sorted(yearly_buckets.items())
+    ]
+
+    return {
+        "principal": decimal_str(principal),
+        "annual_rate_percent": decimal_str(annual_rate_percent),
+        "tenure_months": tenure_months,
+        "moratorium_months": moratorium_months,
+        "moratorium_monthly_interest": decimal_str(moratorium_monthly_interest),
+        "monthly_emi": decimal_str(emi_display),
+        "total_interest": decimal_str(total_interest),
+        "total_payment": decimal_str(total_payment),
+        "interest_share_percent": decimal_str(interest_share, 1),
+        "yearly_schedule": yearly_schedule,
+        "monthly_schedule": monthly_schedule,
+        "formula": "EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1), where r = annual rate ÷ 12 ÷ 100 and n = tenure in months. During an optional moratorium, interest-only monthly payment is P × r.",
+    }
+
+
 # --- Startup costs, funding and multi-product totals --------------------------------------
 
 

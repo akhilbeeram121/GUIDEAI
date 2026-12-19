@@ -1,20 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, CircleHelp, History, LoaderCircle, Pencil, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CircleHelp, ExternalLink, FileText, History, LoaderCircle, Pencil, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { MissingInputsCard } from "@/components/common/MissingInputsCard";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { Callout, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
+import { useLatestReport } from "@/components/sections/useReport";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/label";
 import { keys, useProfileSchema } from "@/hooks/queries";
-import { api, ApiError, errorMessage } from "@/lib/api";
-import { cn, dateTime } from "@/lib/format";
-import type { Fact, FieldDef, ProfileVersion } from "@/lib/types";
+import { api, ApiError, errorMessage, newIdempotencyKey } from "@/lib/api";
+import { cn, dateTime, money } from "@/lib/format";
+import { APPLICABILITY, ASSUMPTION_CATEGORIES } from "@/lib/labels";
+import type { AnalysisRun, Assumption, Fact, FieldDef, ProfileVersion } from "@/lib/types";
 import { useBusinessContext } from "./BusinessLayout";
 import { factDisplay } from "./Onboarding";
 
@@ -131,6 +135,30 @@ export default function Profile() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
   const versions = useQuery({ queryKey: keys.versions(business.id), queryFn: () => api<ProfileVersion[]>(`/businesses/${business.id}/profile/versions/`) });
+  const assumptions = useQuery({ queryKey: keys.assumptions(business.id), queryFn: () => api<Assumption[]>(`/businesses/${business.id}/assumptions/`) });
+  const runs = useQuery({ queryKey: keys.runs(business.id), queryFn: () => api<AnalysisRun[]>(`/businesses/${business.id}/analysis-runs/`) });
+  const latestReport = useLatestReport(business.id);
+  const removeAssumption = useMutation({
+    mutationFn: (id: string) => api(`/assumptions/${id}/`, { method: "DELETE" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: keys.assumptions(business.id) });
+      toast.success("Financial input removed");
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const rerun = useMutation({
+    mutationFn: () =>
+      api<AnalysisRun>(`/businesses/${business.id}/analysis-runs/`, {
+        method: "POST",
+        body: { goals: ["market", "competitors", "financials", "requirements", "roadmap"] },
+        headers: { "Idempotency-Key": newIdempotencyKey() },
+      }),
+    onSuccess: (run) => {
+      queryClient.invalidateQueries({ queryKey: keys.runs(business.id) });
+      navigate(`/app/b/${business.id}/analysis/${run.id}`);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
   const confirm = useMutation({
     mutationFn: () => api<ProfileVersion>(`/businesses/${business.id}/profile/confirm/`, { method: "POST" }),
     onSuccess: (version) => {
@@ -147,6 +175,14 @@ export default function Profile() {
   const state = business.profile.state;
   const activityKnown = facts["activity.primary"]?.status === "known";
   const groups = [...schema.data.groups, { key: "performance", label: "Performance (existing businesses)" }];
+  const latestRun = runs.data?.[0];
+  const pendingQuestions = latestRun?.summary?.questions ?? [];
+  const report = latestReport.data;
+  const requirementsList: any[] = report?.sections?.requirements?.requirements ?? [];
+  const marketFindings: any[] = report?.sections?.market?.findings ?? [];
+  const competitorsList: any[] = report?.sections?.competitors?.competitors ?? [];
+  const financeProducts: any[] = report?.sections?.financials?.products ?? [];
+  const roadmapTasks: any[] = report?.sections?.roadmap?.tasks ?? [];
 
   return (
     <div className="space-y-6">
@@ -185,6 +221,24 @@ export default function Profile() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-4">
+          {pendingQuestions.length > 0 ? (
+            <MissingInputsCard
+              businessId={business.id}
+              currency={business.currency}
+              questions={pendingQuestions}
+              assumptions={assumptions.data ?? []}
+              title="Information needed for analysis"
+              description="GuidAI needs these inputs from your latest analysis run. Save them here and they will be stored in your business profile for future analysis and chat."
+              footer={
+                state.latest_version ? (
+                  <Button size="sm" variant="accent" onClick={() => rerun.mutate()} disabled={rerun.isPending || state.has_unconfirmed_changes}>
+                    {rerun.isPending ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
+                    Re-run analysis with updated inputs
+                  </Button>
+                ) : null
+              }
+            />
+          ) : null}
           {groups.map((group) => {
             const groupFields = schema.data.fields.filter((f) => f.group === group.key);
             return (
@@ -234,6 +288,132 @@ export default function Profile() {
               </Card>
             );
           })}
+          <Card>
+            <CardHeader className="flex flex-row items-start justify-between gap-3">
+              <div>
+                <CardTitle>Financial inputs (used by GuidAI)</CardTitle>
+                <p className="mt-1 text-xs text-muted-foreground">Selling prices, costs, expected volume, fixed costs and startup costs used in feasibility analysis and chat.</p>
+              </div>
+              <Button asChild size="sm" variant="outline">
+                <Link to={`/app/b/${business.id}/financials`}>Manage in Financials</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {assumptions.data?.length ? (
+                <ul className="divide-y divide-border">
+                  {assumptions.data.map((a) => (
+                    <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {ASSUMPTION_CATEGORIES.find((c) => c.value === a.category)?.label ?? a.category}
+                          {a.product ? ` · ${a.product}` : ""}
+                        </p>
+                        <p className="font-medium">{a.label}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className="text-sm font-semibold">
+                          {a.category === "wastage"
+                            ? `${Number(a.amount)}%`
+                            : a.category === "volume"
+                              ? Number(a.amount).toLocaleString("en-IN")
+                              : money(a.amount, business.currency, { decimals: 2 })}{" "}
+                          <span className="text-xs font-normal text-muted-foreground">{a.unit}</span>
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removeAssumption.mutate(a.id)}
+                          disabled={removeAssumption.isPending}
+                          aria-label={`Remove ${a.label}`}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">No financial inputs saved yet. Answer the questions above or add them in Financials.</p>
+              )}
+            </CardContent>
+          </Card>
+          {report ? (
+            <Card>
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="flex flex-wrap items-center gap-2">
+                    <FileText className="size-4" aria-hidden="true" />
+                    Saved requirements &amp; analysis results
+                    <Badge tone="neutral">Report v{report.version}</Badge>
+                    <StatusBadge status={report.status} />
+                  </CardTitle>
+                  <p className="mt-1 text-xs text-muted-foreground">Latest saved outputs that GuidAI uses for follow-up questions and roadmap planning.</p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link to={`/app/b/${business.id}/reports/${report.id}`}>Open report</Link>
+                  </Button>
+                  {state.latest_version ? (
+                    <Button size="sm" variant="outline" onClick={() => rerun.mutate()} disabled={rerun.isPending || state.has_unconfirmed_changes}>
+                      {rerun.isPending ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
+                      Re-run
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Link to={`/app/b/${business.id}/market`} className="rounded-lg border border-border p-3 transition hover:border-primary/40">
+                    <p className="text-xs text-muted-foreground">Market findings</p>
+                    <p className="mt-1 text-lg font-semibold text-navy">{marketFindings.length}</p>
+                  </Link>
+                  <Link to={`/app/b/${business.id}/competitors`} className="rounded-lg border border-border p-3 transition hover:border-primary/40">
+                    <p className="text-xs text-muted-foreground">Competitors</p>
+                    <p className="mt-1 text-lg font-semibold text-navy">{competitorsList.length}</p>
+                  </Link>
+                  <Link to={`/app/b/${business.id}/financials`} className="rounded-lg border border-border p-3 transition hover:border-primary/40">
+                    <p className="text-xs text-muted-foreground">Financial products</p>
+                    <p className="mt-1 text-lg font-semibold text-navy">{financeProducts.length}</p>
+                  </Link>
+                  <Link to={`/app/b/${business.id}/roadmap`} className="rounded-lg border border-border p-3 transition hover:border-primary/40">
+                    <p className="text-xs text-muted-foreground">Roadmap tasks</p>
+                    <p className="mt-1 text-lg font-semibold text-navy">{roadmapTasks.length}</p>
+                  </Link>
+                </div>
+                {requirementsList.length ? (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-navy">Requirements checklist</p>
+                      <Link to={`/app/b/${business.id}/requirements`} className="text-xs font-medium text-primary hover:underline">
+                        View full requirements <ArrowRight className="inline size-3" />
+                      </Link>
+                    </div>
+                    <ul className="divide-y divide-border rounded-lg border border-border">
+                      {requirementsList.map((req: any) => {
+                        const badge = APPLICABILITY[req.status] ?? { label: req.status_label ?? req.status, tone: "neutral" as const };
+                        return (
+                          <li key={req.id ?? req.key} className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium">{req.name}</p>
+                              <p className="text-xs text-muted-foreground">{req.jurisdiction}</p>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              <Badge tone={badge.tone}>{badge.label}</Badge>
+                              {req.official_url ? (
+                                <a href={req.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                                  Source <ExternalLink className="size-3" aria-hidden="true" />
+                                </a>
+                              ) : null}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
         <aside className="space-y-4">
           <Card className="p-4">

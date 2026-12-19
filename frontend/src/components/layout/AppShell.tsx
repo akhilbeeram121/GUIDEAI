@@ -42,7 +42,6 @@ const NAV = [
     heading: "Data",
     items: [
       { to: "integrations", label: "Integrations", icon: Plug },
-      { to: "mentor-access", label: "Mentor access", icon: ShieldCheck },
       { to: "mentor-recommendations", label: "Mentor feedback", icon: MessageSquare },
       { to: "settings", label: "Business settings", icon: Settings },
     ],
@@ -89,11 +88,11 @@ function SidebarContent({ businessId, onNavigate }: { businessId?: string; onNav
   const isAdmin = Boolean(user?.roles?.includes("admin"));
   return (
     <div className="flex h-full flex-col gap-5 bg-navy px-3 py-4 text-white">
-      <Link to="/app" className="px-2" onClick={onNavigate}>
+      <Link to={isAdmin ? "/admin" : "/app"} className="px-2" onClick={onNavigate}>
         <Logo light />
       </Link>
-      <BusinessSwitcher businessId={businessId} />
-      {businessId ? (
+      {!isAdmin ? <BusinessSwitcher businessId={businessId} /> : null}
+      {businessId && !isAdmin ? (
         <nav aria-label="Business navigation" className="scrollbar-thin -mx-1 flex-1 space-y-5 overflow-y-auto px-1">
           {NAV.map((group) => (
             <div key={group.heading}>
@@ -121,14 +120,28 @@ function SidebarContent({ businessId, onNavigate }: { businessId?: string; onNav
             </div>
           ))}
         </nav>
+      ) : isAdmin ? (
+        <div className="flex-1" />
       ) : (
         <div className="flex-1 px-2 text-sm text-white/70">Select or create a business to see its workspace.</div>
       )}
       <div className="border-t border-white/10 pt-3">
         {isAdmin ? (
-          <NavLink to="/app/admin/audit" onClick={onNavigate} className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
-            <ShieldAlert className="size-4" aria-hidden="true" /> Admin audit log
-          </NavLink>
+          <div className="mb-2 space-y-0.5">
+            <p className="mb-1 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70">Admin</p>
+            <NavLink to="/admin" end onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+              <LayoutDashboard className="size-4" aria-hidden="true" /> Dashboard
+            </NavLink>
+            <NavLink to="/admin/users" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+              <Users className="size-4" aria-hidden="true" /> Users
+            </NavLink>
+            <NavLink to="/admin/mentors" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+              <ShieldCheck className="size-4" aria-hidden="true" /> Mentors
+            </NavLink>
+            <NavLink to="/admin/audit-logs" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+              <ShieldAlert className="size-4" aria-hidden="true" /> Audit Logs
+            </NavLink>
+          </div>
         ) : null}
         <NavLink to="/app/account" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
           <UserRound className="size-4" aria-hidden="true" /> Account & privacy

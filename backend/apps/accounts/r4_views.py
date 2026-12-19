@@ -6,7 +6,7 @@ import uuid
 from datetime import date
 
 from django.contrib.auth import password_validation
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -81,7 +81,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
 class AdminAuditLogView(APIView):
     permission_classes = [CanViewAuditLog]
     throttle_classes = [UserScopedThrottle]
-    throttle_scope = "audit"
+    throttle_scope = "admin_audit"
 
     @extend_schema(summary="Admin-only read-only paginated security audit logs")
     def get(self, request):
@@ -159,15 +159,91 @@ class AdminCreateUserSerializer(serializers.Serializer):
 class AdminUserListView(APIView):
     permission_classes = [CanManageRoles]
     throttle_classes = [UserScopedThrottle]
-    throttle_scope = "admin"
+    throttle_scope = "admin_users"
 
-    @extend_schema(summary="Admin-only list of users and their roles")
+    @extend_schema(summary="Admin-only paginated, searchable, filterable list of users")
     def get(self, request):
-        users = User.objects.all().order_by("-created_at")[:200]
-        return envelope([
-            {**UserSerializer(u).data, "is_active": u.is_active}
-            for u in users
-        ])
+        params = request.query_params
+        qs = (
+            User.objects.prefetch_related("groups")
+            .annotate(
+                owned_business_count=Count("workspaces", distinct=True),
+                active_mentor_assignments=Count(
+                    "mentor_workspace_accesses",
+                    filter=Q(mentor_workspace_accesses__status=MentorWorkspaceAccess.Status.ACTIVE),
+                    distinct=True,
+                ),
+            )
+            .distinct()
+        )
+        if params.get("q"):
+            q = params["q"].strip()
+            qs = qs.filter(Q(email__icontains=q) | Q(full_name__icontains=q))
+        if params.get("role"):
+            role = params["role"].strip()
+            if role not in VALID_ROLES:
+                raise ValidationError({"role": [f"Invalid role '{role}'."]})
+            if role == ROLE_ADMIN:
+                qs = qs.filter(Q(groups__name=ROLE_ADMIN) | Q(is_superuser=True))
+            elif role == ROLE_MENTOR:
+                qs = qs.filter(groups__name=ROLE_MENTOR)
+            else:
+                qs = qs.filter(Q(groups__name="entrepreneur") | Q(groups__isnull=True, is_staff=False, is_superuser=False))
+        if params.get("status") == "active":
+            qs = qs.filter(is_active=True)
+        elif params.get("status") == "inactive":
+            qs = qs.filter(is_active=False)
+
+        sort_map = {
+            "created_at": "created_at",
+            "-created_at": "-created_at",
+            "date_joined": "created_at",
+            "-date_joined": "-created_at",
+            "last_login": "last_login",
+            "-last_login": "-last_login",
+        }
+        sort_key = sort_map.get(params.get("sort") or "-created_at")
+        if sort_key is None:
+            raise ValidationError({"sort": ["Unsupported sort field."]})
+        qs = qs.order_by(sort_key)
+
+        try:
+            page = max(1, int(params.get("page", 1)))
+            page_size = min(100, max(1, int(params.get("page_size", 25))))
+        except ValueError as exc:
+            raise ValidationError({"page": ["page and page_size must be integers."]}) from exc
+
+        total = qs.count()
+        items = qs[(page - 1) * page_size : page * page_size]
+
+        results = []
+        for u in items:
+            parts = (u.full_name or "").strip().split(None, 1)
+            first_name = parts[0] if parts else ""
+            last_name = parts[1] if len(parts) > 1 else ""
+            results.append({
+                "id": str(u.id),
+                "email": u.email,
+                "first_name": first_name,
+                "last_name": last_name,
+                "full_name": u.full_name,
+                "roles": get_user_roles(u),
+                "is_active": u.is_active,
+                "date_joined": u.created_at.isoformat(),
+                "last_login": u.last_login.isoformat() if u.last_login else None,
+                "owned_business_count": u.owned_business_count,
+                "active_mentor_assignments": u.active_mentor_assignments,
+            })
+
+        return envelope({
+            "results": results,
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total": total,
+                "total_pages": max(1, (total + page_size - 1) // page_size),
+            },
+        })
 
     @extend_schema(request=AdminCreateUserSerializer, summary="Admin-only create a mentor (or role) account")
     def post(self, request):
@@ -201,7 +277,7 @@ class AdminRoleSerializer(serializers.Serializer):
 class AdminUserRoleView(APIView):
     permission_classes = [CanManageRoles]
     throttle_classes = [UserScopedThrottle]
-    throttle_scope = "admin"
+    throttle_scope = "admin_users"
 
     @extend_schema(request=AdminRoleSerializer, summary="Admin-only role assignment or removal")
     def post(self, request, user_id):
@@ -210,6 +286,9 @@ class AdminUserRoleView(APIView):
         serializer.is_valid(raise_exception=True)
         action = serializer.validated_data["action"]
         role = serializer.validated_data["role"]
+
+        if action == "remove" and role == ROLE_ADMIN and target.pk == request.user.pk:
+            raise ValidationError({"role": ["You cannot remove your own admin role."]})
 
         if action == "assign":
             roles = assign_role(target, role)
@@ -230,6 +309,31 @@ class AdminUserRoleView(APIView):
         return envelope({**UserSerializer(target).data, "is_active": target.is_active})
 
 
+class AdminUserRoleDeleteView(APIView):
+    permission_classes = [CanManageRoles]
+    throttle_classes = [UserScopedThrottle]
+    throttle_scope = "admin_users"
+
+    @extend_schema(summary="Admin-only remove a specific role from a user")
+    def delete(self, request, user_id, role):
+        target = get_object_or_404(User, pk=user_id)
+        if role not in VALID_ROLES:
+            raise ValidationError({"role": [f"Invalid role '{role}'."]})
+        if role == ROLE_ADMIN and target.pk == request.user.pk:
+            raise ValidationError({"role": ["You cannot remove your own admin role."]})
+        roles = remove_role(target, role)
+        record_audit(
+            "role.removed",
+            outcome=AuditLog.Outcome.SUCCESS,
+            actor=request.user,
+            target_type="user",
+            target_id=target.id,
+            request=request,
+            metadata={"role": role, "target_email": target.email, "roles": roles},
+        )
+        return envelope({**UserSerializer(target).data, "is_active": target.is_active})
+
+
 class AdminUserStatusSerializer(serializers.Serializer):
     is_active = serializers.BooleanField()
 
@@ -237,7 +341,7 @@ class AdminUserStatusSerializer(serializers.Serializer):
 class AdminUserStatusView(APIView):
     permission_classes = [CanManageRoles]
     throttle_classes = [UserScopedThrottle]
-    throttle_scope = "admin"
+    throttle_scope = "admin_users"
 
     @extend_schema(request=AdminUserStatusSerializer, summary="Admin-only activate or deactivate user")
     def post(self, request, user_id):
@@ -264,6 +368,9 @@ class AdminUserStatusView(APIView):
             metadata={"target_email": target.email, "is_active": active},
         )
         return envelope({**UserSerializer(target).data, "is_active": target.is_active})
+
+    def patch(self, request, user_id):
+        return self.post(request, user_id)
 
 
 class MentorAccessSerializer(serializers.ModelSerializer):

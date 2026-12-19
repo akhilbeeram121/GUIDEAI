@@ -219,6 +219,7 @@ def test_rate_limits_return_429(clear_throttle_cache, monkeypatch):
         "auth_login": "2/min",
         "analysis": "2/min",
         "exports": "2/min",
+        "admin_audit": "2/min",
         "audit": "2/min",
     }
     monkeypatch.setattr(AuthLoginThrottle, "THROTTLE_RATES", rates)

@@ -26,8 +26,12 @@ export const registerSchema = z
   })
   .refine((v) => v.password === v.confirm, { message: "Passwords do not match.", path: ["confirm"] });
 
-function safeNext(next: string | null): string {
-  return next && next.startsWith("/app") ? next : "/app";
+function safeNext(next: string | null, roles?: string[]): string {
+  const isAdmin = Boolean(roles?.includes("admin"));
+  if (next && (next.startsWith("/app") || (isAdmin && next.startsWith("/admin")))) {
+    return next;
+  }
+  return isAdmin ? "/admin" : "/app";
 }
 
 function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
@@ -63,13 +67,13 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
-  if (user && !signedOut) return <Navigate to={safeNext(params.get("next"))} replace />;
+  if (user && !signedOut) return <Navigate to={safeNext(params.get("next"), user.roles)} replace />;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     try {
-      await login(values.email, values.password);
-      navigate(safeNext(params.get("next")), { replace: true });
+      const loggedIn = await login(values.email, values.password);
+      navigate(safeNext(params.get("next"), loggedIn.roles), { replace: true });
     } catch (error) {
       setFormError(error instanceof ApiError ? error.message : "Could not sign in. Please try again.");
     }

@@ -1,17 +1,19 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.audit_service import record_audit
 from apps.accounts.models import AuditLog, MentorWorkspaceAccess
 from apps.accounts.role_service import ROLE_ADMIN, ROLE_ENTREPRENEUR, ROLE_MENTOR, assign_role, ensure_roles_exist
-from apps.businesses.models import BusinessProfile, Workspace
+from apps.agents.models import AnalysisRun, ExecutionStatus
+from apps.businesses.models import BusinessProfile, ProfileVersion, Workspace
 from apps.businesses.profile_schema import make_fact
 from apps.finance.models import FinancialRecord, MonthlyBusinessPlan
 from apps.requirements.rules import load_compliance_rules
@@ -215,6 +217,74 @@ class Command(BaseCommand):
                 "created_by": user,
             },
         )
+
+        # Extra Admin Dashboard demo users, businesses, analysis runs & security events
+        now = timezone.now()
+        ent2, ent2_created = User.objects.get_or_create(
+            email="entrepreneur2@guidai.local",
+            defaults={"full_name": "Demo Retail Entrepreneur"},
+        )
+        if ent2_created:
+            ent2.set_password(dev_pw)
+            ent2.save()
+        assign_role(ent2, ROLE_ENTREPRENEUR)
+        User.objects.filter(pk=ent2.pk).update(created_at=now - timedelta(days=5))
+
+        inactive_ent, inact_created = User.objects.get_or_create(
+            email="inactive-ent@guidai.local",
+            defaults={"full_name": "Inactive Demo User", "is_active": False, "status": "deactivated"},
+        )
+        if inact_created:
+            inactive_ent.set_password(dev_pw)
+            inactive_ent.save()
+        assign_role(inactive_ent, ROLE_ENTREPRENEUR)
+        User.objects.filter(pk=inactive_ent.pk).update(created_at=now - timedelta(days=12))
+
+        mentor2, m2_created = User.objects.get_or_create(
+            email="mentor2@guidai.local",
+            defaults={"full_name": "Demo Growth Mentor"},
+        )
+        if m2_created:
+            mentor2.set_password(dev_pw)
+            mentor2.save()
+        assign_role(mentor2, ROLE_MENTOR)
+        User.objects.filter(pk=mentor2.pk).update(created_at=now - timedelta(days=3))
+
+        ws_retail, _ = Workspace.objects.get_or_create(
+            owner=ent2,
+            name="Vijayawada Craft Store (Demo)",
+            defaults={"currency": "INR", "locale": "en-IN", "timezone": "Asia/Kolkata", "onboarding_status": Workspace.OnboardingStatus.CONFIRMED},
+        )
+        BusinessProfile.objects.get_or_create(workspace=ws_retail, defaults={"facts": {}})
+        Workspace.objects.filter(pk=ws_retail.pk).update(created_at=now - timedelta(days=4))
+        Workspace.objects.filter(pk=unshared_ws.pk).update(created_at=now - timedelta(days=2))
+
+        pv, _ = ProfileVersion.objects.get_or_create(
+            workspace=ent_bakery,
+            revision=1,
+            defaults={"data": {}, "facts": {}, "completeness": 0.8, "confirmed_at": now - timedelta(days=2), "confirmed_by": ent_user},
+        )
+        for idx, (st, days_ago) in enumerate(
+            [
+                (ExecutionStatus.COMPLETED, 4),
+                (ExecutionStatus.PARTIAL, 3),
+                (ExecutionStatus.FAILED, 2),
+                (ExecutionStatus.NEEDS_INPUT, 1),
+            ],
+            start=1,
+        ):
+            run, run_created = AnalysisRun.objects.get_or_create(
+                workspace=ent_bakery,
+                request_key=f"demo-r4-run-{idx}",
+                defaults={"profile_version": pv, "goals": ["requirements"], "status": st, "is_demo": True, "created_by": ent_user},
+            )
+            if run_created:
+                AnalysisRun.objects.filter(pk=run.pk).update(created_at=now - timedelta(days=days_ago))
+
+        if not AuditLog.objects.filter(action="auth.login_failed", actor_identifier="unknown@demo.local").exists():
+            record_audit("auth.login_success", outcome=AuditLog.Outcome.SUCCESS, actor=ent_user, target_type="user", target_id=ent_user.id)
+            record_audit("auth.login_failed", outcome=AuditLog.Outcome.FAILED, actor_identifier="unknown@demo.local", target_type="user", target_id="unknown@demo.local")
+            record_audit("access.denied", outcome=AuditLog.Outcome.DENIED, actor=mentor_user, target_type="financial_data", target_id=ent_bakery.id, workspace=ent_bakery)
 
         self.stdout.write(
             self.style.SUCCESS(

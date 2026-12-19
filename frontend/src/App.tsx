@@ -34,6 +34,10 @@ const Chat = lazy(() => import("@/pages/business/Chat"));
 const Integrations = lazy(() => import("@/pages/business/Integrations"));
 const BusinessSettings = lazy(() => import("@/pages/business/BusinessSettings"));
 const AdminAudit = lazy(() => import("@/pages/AdminAudit"));
+const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
+const AdminMentors = lazy(() => import("@/pages/AdminMentors"));
+const AcceptMentorInvitation = lazy(() => import("@/pages/AcceptMentorInvitation"));
 const MentorAccess = lazy(() => import("@/pages/MentorAccess"));
 const MentorRecommendations = lazy(() => import("@/pages/MentorRecommendations"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -68,10 +72,39 @@ function ProtectedShell() {
   );
 }
 
+function RequireAdmin() {
+  const { user } = useAuth();
+  if (!user?.roles?.includes("admin")) {
+    return (
+      <div className="mx-auto max-w-lg py-16 text-center">
+        <h1 className="text-2xl font-bold text-navy">Access denied (403)</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Administrator privileges are required to view this page.</p>
+      </div>
+    );
+  }
+  return <Outlet />;
+}
+
 const router = createBrowserRouter([
   { path: "/", element: <Landing /> },
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
+  { path: "/mentor-invite/accept", element: <Page><AcceptMentorInvitation /></Page> },
+  {
+    path: "/admin",
+    element: <ProtectedShell />,
+    children: [
+      {
+        element: <RequireAdmin />,
+        children: [
+          { index: true, element: <AdminDashboard /> },
+          { path: "users", element: <AdminUsers /> },
+          { path: "mentors", element: <AdminMentors /> },
+          { path: "audit-logs", element: <AdminAudit /> },
+        ],
+      },
+    ],
+  },
   {
     path: "/app",
     element: <ProtectedShell />,

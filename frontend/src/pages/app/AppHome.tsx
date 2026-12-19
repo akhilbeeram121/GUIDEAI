@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/misc";
 import { useBusinesses } from "@/hooks/queries";
+import { useAuth } from "@/hooks/useAuth";
 import { relative } from "@/lib/format";
 
 const ONBOARDING_LABEL: Record<string, string> = {
@@ -25,7 +26,9 @@ function AutoOpen({ to }: { to: string }) {
 }
 
 export default function AppHome() {
+  const { user } = useAuth();
   const { data, isLoading, error, refetch } = useBusinesses();
+  if (user?.roles?.includes("admin")) return <Navigate to="/admin" replace />;
   if (isLoading) return <LoadingBlock label="Loading your businesses" />;
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   const businesses = data ?? [];

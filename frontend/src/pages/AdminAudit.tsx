@@ -72,7 +72,7 @@ export default function AdminAudit() {
 
   const users = useQuery({
     queryKey: ["admin", "users"],
-    queryFn: () => api<AdminUserRow[]>("/admin/users/"),
+    queryFn: () => api<{ results: AdminUserRow[] }>("/admin/users/?page_size=50"),
   });
 
   const roleMutation = useMutation({
@@ -270,7 +270,7 @@ export default function AdminAudit() {
                   </tr>
                 </THead>
                 <tbody>
-                  {(users.data ?? []).map((u) => (
+                  {(users.data?.results ?? []).map((u) => (
                     <TR key={u.id}>
                       <TD className="text-sm">{u.email}</TD>
                       <TD className="text-xs">

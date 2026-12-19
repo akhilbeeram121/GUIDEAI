@@ -241,8 +241,8 @@ GUIDAI = {
     },
     "SEARCH": {
         "PROVIDER": env_str("GUIDAI_SEARCH_PROVIDER", "none").lower(),
-        "BRAVE_API_KEY": env_str("GUIDAI_BRAVE_API_KEY"),
-        "BRAVE_ENDPOINT": env_str("GUIDAI_BRAVE_ENDPOINT", "https://api.search.brave.com/res/v1/web/search"),
+        "TAVILY_API_KEY": env_str("GUIDAI_TAVILY_API_KEY"),
+        "TAVILY_ENDPOINT": env_str("GUIDAI_TAVILY_ENDPOINT", "https://api.tavily.com/search"),
         "COUNTRY": env_str("GUIDAI_SEARCH_COUNTRY", "IN"),
         "RESULTS_PER_QUERY": env_int("GUIDAI_SEARCH_RESULTS_PER_QUERY", 8),
         "MAX_QUERIES_PER_MODULE": env_int("GUIDAI_SEARCH_MAX_QUERIES_PER_MODULE", 3),

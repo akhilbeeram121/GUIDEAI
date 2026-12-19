@@ -290,7 +290,13 @@ class FollowupService:
         profile = self.workspace.profile
         facts = copy.deepcopy(profile.facts)
         state = copy.deepcopy(profile.onboarding_state or {})
-        extraction, info = BusinessUnderstandingAgent().extract(text, pending_fields=[], llm=None, ctx=None)
+        llm = get_llm_provider()
+        call = CallContext(budget=CallBudget(2), timeout=30.0, retries=1) if llm.is_available() else None
+        extraction, info = BusinessUnderstandingAgent().extract(text, pending_fields=[], llm=llm, ctx=call)
+        if call is not None:
+            from apps.conversations.onboarding import _save_usage
+
+            _save_usage(call, self.user, self.workspace)
         extraction.is_correction = True
         saved_pending = state.get("pending")
         state["pending"] = None
@@ -322,7 +328,10 @@ class FollowupService:
         llm = get_llm_provider()
         context_items = self._context_items(version)
         if llm.is_available() and context_items:
-            call = CallContext(budget=CallBudget(2), timeout=30.0, retries=1)
+            from apps.agents.orchestrator import make_call_context
+
+            base_call = make_call_context(self.user)
+            call = CallContext(budget=CallBudget(2), timeout=base_call.timeout, retries=base_call.retries, quota=base_call.quota)
             try:
                 result = llm.complete_json(
                     system=system_prompt("followup.answer"),

@@ -161,7 +161,11 @@ _PRODUCT_STOP_RE = re.compile(
     re.IGNORECASE,
 )
 # Fragments about money are never product names ("variable cost is ₹20").
-_NOT_A_PRODUCT_RE = re.compile(r"[₹$€£]|\b(?:rs\.?|inr|rupees?|cost|costs|costing|price|prices|priced|pricing|charged?|charging|budget|profit|margin|revenue|salary|rent)\b", re.IGNORECASE)
+_NOT_A_PRODUCT_RE = re.compile(
+    r"[₹$€£]|\b(?:rs\.?|inr|rupees?|cost|costs|costing|price|prices|priced|pricing|charged?|charging|budget|profit|margin|revenue|salary|rent|"
+    r"hi|hello|hey|yo|ok|okay|yes|no|nope|thanks|thank you|test|testing)\b",
+    re.IGNORECASE,
+)
 _PRONOUN_START = re.compile(r"^(?:i|we|it|them|they|my|our|me|us|sell|make|have|will|can|is|are)\b", re.IGNORECASE)
 
 

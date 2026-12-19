@@ -524,6 +524,7 @@ def _rehydrate(execution: AgentExecution) -> AgentResult:
 def _reuse_candidate(run: AnalysisRun, module: str) -> AgentExecution | None:
     if module not in REUSABLE_MODULES or run.question:
         return None
+    is_demo = bool(settings.GUIDAI["DEMO_MODE"])
     return (
         AgentExecution.objects.filter(
             workspace=run.workspace,
@@ -531,6 +532,7 @@ def _reuse_candidate(run: AnalysisRun, module: str) -> AgentExecution | None:
             agent_key=module,
             status=ExecutionStatus.COMPLETED,
             is_current=True,
+            is_demo=is_demo,
             finished_at__gte=timezone.now() - REUSE_WINDOW,
         )
         .exclude(run=run)

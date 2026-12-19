@@ -143,8 +143,8 @@ class CallContext:
         return CallContext(budget=self.budget, timeout=self.timeout, retries=self.retries, quota=self.quota)
 
     def reserve(self, kind: str) -> None:
-        self.quota.take(kind)
         self.budget.consume()
+        self.quota.take(kind)
         with self._lock:
             self.usage.append({"kind": kind, "reserved": True})
 

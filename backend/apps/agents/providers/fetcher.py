@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import ssl
 import time
 from dataclasses import dataclass
 from html.parser import HTMLParser
@@ -95,7 +96,8 @@ def fetch_page(url: str, *, ctx: CallContext, transport: httpx.BaseTransport | N
     ctx.reserve("fetch")
     current = url
     started = time.perf_counter()
-    with httpx.Client(timeout=ctx.timeout, follow_redirects=False, transport=transport,
+    verify = ssl.create_default_context() if transport is None else True
+    with httpx.Client(timeout=ctx.timeout, follow_redirects=False, transport=transport, verify=verify,
                       headers={"User-Agent": "GuidAI-SourceCheck/1.0 (+owner-verification)"}) as client:
         for _ in range(cfg["MAX_REDIRECTS"] + 1):
             try:

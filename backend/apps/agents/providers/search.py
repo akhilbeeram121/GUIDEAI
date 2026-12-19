@@ -1,4 +1,4 @@
-"""Search provider adapters (PRD §30: Brave Search adapter as replaceable default).
+"""Search provider adapters (Tavily Search API as replaceable default).
 
 ``FixtureSearchProvider`` exists only for the explicitly enabled demo/test mode.
 Every result it returns is flagged ``is_demo`` and labelled "Demo data" in the UI
@@ -8,6 +8,7 @@ and exports. Live mode never substitutes fixtures.
 from __future__ import annotations
 
 import json
+import ssl
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -73,8 +74,20 @@ class UnavailableSearchProvider:
         raise self._error
 
 
-class BraveSearchProvider:
-    name = "brave"
+_COUNTRY_NAMES = {
+    "IN": "india",
+    "US": "united states",
+    "GB": "united kingdom",
+    "UK": "united kingdom",
+    "CA": "canada",
+    "AU": "australia",
+    "SG": "singapore",
+    "AE": "united arab emirates",
+}
+
+
+class TavilySearchProvider:
+    name = "tavily"
 
     def __init__(self, *, api_key: str, endpoint: str, country: str = "IN", transport: httpx.BaseTransport | None = None):
         self._api_key = api_key
@@ -88,23 +101,29 @@ class BraveSearchProvider:
     def status(self) -> dict[str, Any]:
         return {"provider": self.name, "available": self.is_available(), "endpoint": self.endpoint, "country": self.country}
 
-    def _get(self, query: str, count: int, ctx: CallContext) -> dict[str, Any]:
+    def _post(self, query: str, count: int, ctx: CallContext) -> dict[str, Any]:
         ctx.reserve("search")
         started = time.perf_counter()
-        params = {
-            "q": query,
-            "count": max(1, min(count, 20)),
-            "country": self.country,
-            "search_lang": "en",
-            "safesearch": "moderate",
-            "text_decorations": "false",
+        payload: dict[str, Any] = {
+            "query": query,
+            "max_results": max(1, min(count, 20)),
+            "search_depth": "basic",
+            "topic": "general",
         }
+        country_name = _COUNTRY_NAMES.get((self.country or "").upper())
+        if country_name:
+            payload["country"] = country_name
         try:
-            with httpx.Client(timeout=ctx.timeout, transport=self._transport) as client:
-                response = client.get(
+            verify = ssl.create_default_context() if self._transport is None else True
+            with httpx.Client(timeout=ctx.timeout, transport=self._transport, verify=verify) as client:
+                response = client.post(
                     self.endpoint,
-                    params=params,
-                    headers={"Accept": "application/json", "X-Subscription-Token": self._api_key},
+                    json=payload,
+                    headers={
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {self._api_key}",
+                    },
                 )
         except httpx.TimeoutException as exc:
             ctx.record(kind="search", provider=self.name, success=False, error_code="timeout", duration_ms=int((time.perf_counter() - started) * 1000))
@@ -137,24 +156,21 @@ class BraveSearchProvider:
     def search(self, query: str, *, ctx: CallContext, count: int = 8) -> list[SearchResult]:
         if not self.is_available():
             raise ProviderNotConfigured(provider=self.name)
-        data = call_with_retries(lambda: self._get(query, count, ctx), ctx)
-        web = data.get("web") or {}
+        data = call_with_retries(lambda: self._post(query, count, ctx), ctx)
         results = []
-        for index, item in enumerate(web.get("results") or []):
+        for index, item in enumerate(data.get("results") or []):
             url = str(item.get("url") or "")
             title = str(item.get("title") or "").strip()
             if not url.startswith(("http://", "https://")) or not title:
                 continue
-            meta = item.get("meta_url") or {}
-            profile = item.get("profile") or {}
-            publisher = str(profile.get("name") or meta.get("hostname") or hostname(url))
+            publisher = hostname(url)
             results.append(
                 SearchResult(
                     title=title[:400],
                     url=url[:1000],
-                    snippet=str(item.get("description") or "")[:1200],
+                    snippet=str(item.get("content") or "")[:1200],
                     publisher=publisher[:200],
-                    published=str(item.get("page_age") or item.get("age") or "")[:60],
+                    published=str(item.get("published_date") or "")[:60],
                     rank=index + 1,
                     query=query,
                 )
@@ -227,10 +243,10 @@ def get_search_provider(*, simulate_failure: bool = False) -> Any:
                 ProviderNotConfigured("Fixture search is only allowed when GUIDAI_DEMO_MODE=true.", provider="fixture")
             )
         return FixtureSearchProvider(fail=simulate_failure)
-    if provider == "brave":
-        if not cfg["BRAVE_API_KEY"]:
-            return UnavailableSearchProvider(ProviderNotConfigured("GUIDAI_BRAVE_API_KEY is not set.", provider="brave"))
+    if provider == "tavily":
+        if not cfg["TAVILY_API_KEY"]:
+            return UnavailableSearchProvider(ProviderNotConfigured("GUIDAI_TAVILY_API_KEY is not set.", provider="tavily"))
         if not settings.GUIDAI["ENABLE_PAID_CALLS"]:
-            return UnavailableSearchProvider(PaidCallsDisabled(provider="brave"))
-        return BraveSearchProvider(api_key=cfg["BRAVE_API_KEY"], endpoint=cfg["BRAVE_ENDPOINT"], country=cfg["COUNTRY"])
+            return UnavailableSearchProvider(PaidCallsDisabled(provider="tavily"))
+        return TavilySearchProvider(api_key=cfg["TAVILY_API_KEY"], endpoint=cfg["TAVILY_ENDPOINT"], country=cfg["COUNTRY"])
     return UnavailableSearchProvider(ProviderNotConfigured("No search provider is configured (GUIDAI_SEARCH_PROVIDER=none).", provider="none"))

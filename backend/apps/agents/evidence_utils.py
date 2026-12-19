@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from apps.agents.base_agent import AgentContext, EvidenceItem
 from apps.agents.providers.search import SearchResult, hostname
 
-OFFICIAL_SUFFIXES = (".gov.in", ".nic.in", ".gov", ".gov.uk", ".europa.eu", ".gc.ca", ".gov.au", "sansad.in")
+OFFICIAL_SUFFIXES = (".gov.in", ".nic.in", ".gov", ".gov.uk", ".europa.eu", ".gc.ca", ".gov.au", ".sansad.in")
 DIRECTORY_DOMAINS = (
     "justdial.com", "zomato.com", "swiggy.com", "tripadvisor.", "magicpin.in", "google.", "yelp.", "sulekha.com",
     "indiamart.com", "wanderlog.com", "restaurantguru.com", "dineout", "eazydiner", "quora.com", "reddit.com",
@@ -20,9 +20,9 @@ def source_confidence(url: str, is_demo: bool) -> str:
     if is_demo:
         return "low"
     host = hostname(url)
-    if host.endswith(OFFICIAL_SUFFIXES):
+    if host == "sansad.in" or host.endswith(OFFICIAL_SUFFIXES):
         return "high"
-    return "medium" if host.endswith((".org", ".edu", ".ac.in", ".res.in")) else "low"
+    return "medium" if host.endswith((".org", ".org.in", ".edu", ".ac.in", ".res.in")) else "low"
 
 
 def geographic_relevance(text: str, profile: dict) -> str:

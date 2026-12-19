@@ -23,7 +23,7 @@ from apps.accounts.serializers import (
 from apps.accounts.services import delete_account, export_json
 from apps.analytics.events import track
 from apps.common.envelope import envelope
-from apps.common.throttles import AuthRateThrottle
+from apps.common.throttles import AuthRateThrottle, UserScopedThrottle
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -113,6 +113,7 @@ class PasswordChangeView(APIView):
 
 class AccountExportView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserScopedThrottle]
     throttle_scope = "export"
 
     @extend_schema(responses={(200, "application/json"): dict}, summary="Download all account data as JSON")

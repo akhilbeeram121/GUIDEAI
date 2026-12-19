@@ -105,6 +105,15 @@ def run_job(job: BackgroundJob) -> None:
         else:
             job.status = BackgroundJob.Status.FAILED
             job.finished_at = timezone.now()
+            if job.kind == "analysis.execute" and job.payload.get("run_id"):
+                try:
+                    from apps.agents.models import AnalysisRun, ExecutionStatus
+
+                    AnalysisRun.objects.filter(id=job.payload["run_id"], status__in=[ExecutionStatus.QUEUED, ExecutionStatus.RUNNING]).update(
+                        status=ExecutionStatus.FAILED, finished_at=job.finished_at
+                    )
+                except Exception:  # noqa: BLE001 - never crash worker cleanup
+                    logger.exception("Failed to mark AnalysisRun %s as failed", job.payload.get("run_id"))
         job.save(update_fields=["status", "last_error", "run_after", "locked_at", "locked_by", "finished_at", "updated_at"])
         return
     job.status = BackgroundJob.Status.SUCCEEDED
@@ -123,6 +132,15 @@ def recover_stale_jobs(stale_after_seconds: int | None = None) -> int:
         else:
             job.status = BackgroundJob.Status.FAILED
             job.finished_at = timezone.now()
+            if job.kind == "analysis.execute" and job.payload.get("run_id"):
+                try:
+                    from apps.agents.models import AnalysisRun, ExecutionStatus
+
+                    AnalysisRun.objects.filter(id=job.payload["run_id"], status__in=[ExecutionStatus.QUEUED, ExecutionStatus.RUNNING]).update(
+                        status=ExecutionStatus.FAILED, finished_at=job.finished_at
+                    )
+                except Exception:  # noqa: BLE001 - never crash worker cleanup
+                    logger.exception("Failed to mark AnalysisRun %s as failed", job.payload.get("run_id"))
         job.last_error = (job.last_error + "\nRecovered from a stale worker lock.").strip()
         job.locked_at = None
         job.locked_by = ""

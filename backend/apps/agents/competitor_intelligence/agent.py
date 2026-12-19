@@ -274,10 +274,18 @@ class CompetitorIntelligenceAgent(BaseAgent):
                         kept.append({"text": getattr(entry, attr), "evidence_id": ref, "label": "sourced"})
                 return kept
 
+            def _norm_price(value: str) -> str:
+                text = normalized(value)
+                text = re.sub(r"\b(?:rs\.?|inr|rupees?)\s*", "₹", text)
+                return re.sub(r"\s+", "", text).replace("/-", "")
+
             prices = []
             for price in comp.prices:
                 ref = price.evidence_id
-                if ref in allowed and normalized(price.price_text) in normalized(by_ref[ref].excerpt):
+                if ref in allowed and (
+                    normalized(price.price_text) in normalized(by_ref[ref].excerpt)
+                    or _norm_price(price.price_text) in _norm_price(by_ref[ref].excerpt)
+                ):
                     prices.append({"item": price.item, "price_text": price.price_text, "evidence_id": ref})
             positioning = None
             if comp.positioning and comp.positioning.evidence_id in allowed and text_supported(comp.positioning.text, by_ref[comp.positioning.evidence_id].excerpt):

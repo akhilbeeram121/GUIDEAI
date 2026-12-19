@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import ssl
 import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -141,7 +142,8 @@ class OpenAICompatibleProvider:
         started = time.perf_counter()
         error_code = ""
         try:
-            with httpx.Client(timeout=ctx.timeout, transport=self._transport) as client:
+            verify = ssl.create_default_context() if self._transport is None else True
+            with httpx.Client(timeout=ctx.timeout, transport=self._transport, verify=verify) as client:
                 response = client.post(
                     f"{self.base_url}/chat/completions",
                     json=payload,

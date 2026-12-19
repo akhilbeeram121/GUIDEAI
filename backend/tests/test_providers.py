@@ -19,7 +19,7 @@ from apps.agents.providers.base import (
 )
 from apps.agents.providers.fetcher import DomainNotAllowed, fetch_page, html_to_text, is_allowed
 from apps.agents.providers.llm import FallbackLLMProvider, OpenAICompatibleProvider, extract_json, get_llm_provider, set_test_llm_provider
-from apps.agents.providers.search import BraveSearchProvider, FixtureSearchProvider, get_search_provider, set_test_search_provider
+from apps.agents.providers.search import FixtureSearchProvider, TavilySearchProvider, get_search_provider, set_test_search_provider
 from apps.agents.schemas import FollowupAnswerOutput
 
 
@@ -132,7 +132,7 @@ def test_live_mode_reports_missing_configuration(settings):
     set_test_search_provider(None)
     cfg = dict(settings.GUIDAI)
     cfg["LLM"] = {**cfg["LLM"], "PROVIDER": "openai_compatible", "API_KEY": "", "MODEL": ""}
-    cfg["SEARCH"] = {**cfg["SEARCH"], "PROVIDER": "brave", "BRAVE_API_KEY": ""}
+    cfg["SEARCH"] = {**cfg["SEARCH"], "PROVIDER": "tavily", "TAVILY_API_KEY": ""}
     cfg["ENABLE_PAID_CALLS"] = True
     settings.GUIDAI = cfg
     assert get_llm_provider().is_available() is False
@@ -166,27 +166,27 @@ def test_fixture_search_only_in_demo_mode(settings):
         failing.search("bakery market", ctx=ctx())
 
 
-def test_brave_contract_parsing():
+def test_tavily_contract_parsing():
     seen = {}
 
     def handler(request):
-        seen["token"] = request.headers["X-Subscription-Token"]
-        seen["params"] = dict(request.url.params)
-        return httpx.Response(200, json={"web": {"results": [
-            {"title": "Bakery trends", "url": "https://example.com/a", "description": "Demand is rising", "page_age": "2026-11-01", "meta_url": {"hostname": "example.com"}},
+        seen["auth"] = request.headers["Authorization"]
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"results": [
+            {"title": "Bakery trends", "url": "https://www.example.com/a", "content": "Demand is rising", "published_date": "2026-11-01"},
             {"title": "", "url": "https://example.com/skip"},
             {"title": "Bad url", "url": "javascript:alert(1)"},
-        ]}})
+        ]})
 
-    brave = BraveSearchProvider(api_key="brave-key", endpoint="https://api.search.example/web", transport=httpx.MockTransport(handler))
-    results = brave.search("bakery demand", ctx=ctx(), count=5)
-    assert seen["token"] == "brave-key" and seen["params"]["q"] == "bakery demand" and seen["params"]["country"] == "IN"
+    tavily = TavilySearchProvider(api_key="tvly-key", endpoint="https://api.tavily.example/search", transport=httpx.MockTransport(handler))
+    results = tavily.search("bakery demand", ctx=ctx(), count=5)
+    assert seen["auth"] == "Bearer tvly-key" and seen["body"]["query"] == "bakery demand" and seen["body"]["country"] == "india"
     assert len(results) == 1 and results[0].publisher == "example.com" and results[0].published == "2026-11-01"
 
 
-def test_brave_not_configured():
+def test_tavily_not_configured():
     with pytest.raises(ProviderNotConfigured):
-        BraveSearchProvider(api_key="", endpoint="https://x").search("q", ctx=ctx())
+        TavilySearchProvider(api_key="", endpoint="https://x").search("q", ctx=ctx())
 
 
 def test_fetcher_allowlist_and_redirect_guard():

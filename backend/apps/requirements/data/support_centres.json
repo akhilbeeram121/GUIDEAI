@@ -1,0 +1,228 @@
+{
+  "_notice": "Curated directory of official District Industries Centres, MSME offices, incubators, and entrepreneurship-support centres (owner-editable). General guidance only; acceptance or scheme approval is never guaranteed.",
+  "version": "1.0",
+  "centres": [
+    {
+      "centre_id": "ap-dic-kakinada",
+      "name": "District Industries Centre (DIC), Kakinada",
+      "organisation_type": "district_industries_centre",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Kakinada",
+      "city": "Kakinada",
+      "address": "District Industries Centre, Kakinada, Andhra Pradesh",
+      "latitude": 16.9891,
+      "longitude": 82.2475,
+      "services": [
+        "MSME / Udyam registration facilitation",
+        "Single-desk industrial clearances and state incentive guidance",
+        "PMFME and PMEGP scheme facilitation"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "official_url": "https://www.apindustries.gov.in/",
+      "source_title": "Department of Industries, Commerce & Export Promotion, Government of Andhra Pradesh",
+      "contact_url": "https://www.apindustries.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Confirm office hours and required documents on the AP Industries portal before visiting.",
+        "Support or scheme approval is not guaranteed."
+      ]
+    },
+    {
+      "centre_id": "ap-msme-dfo-visakhapatnam",
+      "name": "MSME Development and Facilitation Office (MSME-DFO), Visakhapatnam",
+      "organisation_type": "msme_office",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Visakhapatnam",
+      "city": "Visakhapatnam",
+      "address": "MSME-DFO, Visakhapatnam, Andhra Pradesh",
+      "latitude": 17.6868,
+      "longitude": 83.2185,
+      "services": [
+        "Udyam registration assistance",
+        "Entrepreneurship and skill development programmes (ESDP)",
+        "Credit-linked subsidy and MSME cluster guidance"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "manufacturing",
+        "retail_shop",
+        "ecommerce_d2c",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "official_url": "https://dcmsme.gov.in/",
+      "source_title": "Office of Development Commissioner (MSME), Ministry of MSME, Government of India",
+      "contact_url": "https://dcmsme.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Verify current programme schedules and jurisdiction on the DC-MSME portal."
+      ]
+    },
+    {
+      "centre_id": "ap-dic-vijayawada",
+      "name": "District Industries Centre (DIC), NTR / Vijayawada",
+      "organisation_type": "district_industries_centre",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "NTR",
+      "city": "Vijayawada",
+      "address": "District Industries Centre, Vijayawada, Andhra Pradesh",
+      "latitude": 16.5062,
+      "longitude": 80.6480,
+      "services": [
+        "MSME / Udyam registration facilitation",
+        "State industrial clearances and MSME scheme guidance",
+        "PMFME and PMEGP facilitation"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "official_url": "https://www.apindustries.gov.in/",
+      "source_title": "Department of Industries, Commerce & Export Promotion, Government of Andhra Pradesh",
+      "contact_url": "https://www.apindustries.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Confirm office address and appointment requirements on the official AP Industries portal."
+      ]
+    },
+    {
+      "centre_id": "ap-innovation-society",
+      "name": "Andhra Pradesh Innovation Society (APIS)",
+      "organisation_type": "entrepreneurship_centre",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Guntur",
+      "city": "Amaravati",
+      "address": "Andhra Pradesh Innovation Society, Amaravati / Vijayawada, Andhra Pradesh",
+      "latitude": null,
+      "longitude": null,
+      "services": [
+        "Startup and early-stage founder mentorship",
+        "Incubation network referrals across Andhra Pradesh",
+        "State startup policy and grant guidance"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "ecommerce_d2c",
+        "professional_services",
+        "manufacturing",
+        "retail_shop"
+      ],
+      "official_url": "https://apis.ap.gov.in/",
+      "source_title": "Andhra Pradesh Innovation Society (Government of Andhra Pradesh)",
+      "contact_url": "https://apis.ap.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Incubator admission and grant support depend on programme eligibility; approval is not guaranteed."
+      ]
+    },
+    {
+      "centre_id": "in-pmfme-food-processing",
+      "name": "PMFME Food Processing Support & State Nodal Facilitation",
+      "organisation_type": "entrepreneurship_centre",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "",
+      "city": "",
+      "address": "Statewide District Resource Persons via PMFME Portal, Andhra Pradesh",
+      "latitude": null,
+      "longitude": null,
+      "services": [
+        "DPR preparation support for micro food processing units",
+        "Credit-linked capital subsidy guidance (35% up to ₹10 lakh)",
+        "Food packaging, branding, and FSSAI readiness support"
+      ],
+      "supported_business_types": [
+        "food_business"
+      ],
+      "official_url": "https://pmfme.mofpi.gov.in/",
+      "source_title": "PMFME — Ministry of Food Processing Industries, Government of India",
+      "contact_url": "https://pmfme.mofpi.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Subsidy approval is decided by the lending bank and scheme authorities; approval is never guaranteed."
+      ]
+    },
+    {
+      "centre_id": "in-aim-atal-incubators",
+      "name": "Atal Innovation Mission (AIM) — Atal Incubation Centres",
+      "organisation_type": "incubator",
+      "country": "India",
+      "state": "",
+      "district": "",
+      "city": "",
+      "address": "Pan-India Atal Incubation Centre Network (NITI Aayog)",
+      "latitude": null,
+      "longitude": null,
+      "services": [
+        "Co-working and lab infrastructure for startups",
+        "Mentorship, investor readiness, and prototype support"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "transport_logistics"
+      ],
+      "official_url": "https://aim.gov.in/",
+      "source_title": "Atal Innovation Mission, NITI Aayog, Government of India",
+      "contact_url": "https://aim.gov.in/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Incubator admission is selective and depends on each centre's cohort schedule."
+      ]
+    },
+    {
+      "centre_id": "in-nimsme-hyderabad",
+      "name": "National Institute for Micro, Small and Medium Enterprises (ni-msme)",
+      "organisation_type": "entrepreneurship_centre",
+      "country": "India",
+      "state": "Telangana",
+      "district": "Hyderabad",
+      "city": "Hyderabad",
+      "address": "Yousufguda, Hyderabad, Telangana",
+      "latitude": 17.4342,
+      "longitude": 78.4267,
+      "services": [
+        "Entrepreneurship and enterprise management training",
+        "MSME research, DPR guidance, and capacity building"
+      ],
+      "supported_business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "official_url": "https://www.nimsme.org/",
+      "source_title": "National Institute for Micro, Small and Medium Enterprises (Ministry of MSME)",
+      "contact_url": "https://www.nimsme.org/",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Check current training and incubation programmes on the official ni-msme website."
+      ]
+    }
+  ]
+}

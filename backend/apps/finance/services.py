@@ -11,7 +11,8 @@ from django.db.models import Sum
 
 from apps.common.money import decimal_str
 from apps.finance.calculations import CashRecord, cash_flow_summary
-from apps.finance.models import CashBook, FinancialAssumption, FinancialRecord
+from apps.finance.models import CashBook, FinancialAssumption, FinancialRecord, MonthlyBusinessPlan, ProgressRecord
+from apps.finance.variance import calculate_plan_vs_actual, get_warning_threshold_pct
 
 
 def cash_book(workspace) -> CashBook:
@@ -114,4 +115,109 @@ def performance(workspace, months: int = 12) -> dict[str, Any]:
             "Planned values come from your financial assumptions (price × expected volume, plus fixed and variable costs).",
             "Actual values come from recorded sales and expenses; estimate records are shown separately.",
         ],
+    }
+
+
+def _suggested_review_action(metric_key: str, direction: str) -> str:
+    if metric_key in {"revenue", "sales_volume"} or direction == "higher_is_better":
+        return "Review sales channels, pricing, and customer demand to close the shortfall."
+    if metric_key == "expenses" or direction == "lower_is_better":
+        return "Audit expense categories and vendor/overhead costs to address the overspend."
+    if metric_key == "profit":
+        return "Review both revenue performance and cost structure to restore margin."
+    return "Review operational drivers for this metric and adjust your monthly plan."
+
+
+def actual_values_by_month(workspace) -> dict[tuple[str, str], Decimal]:
+    """Aggregate actuals from existing FinancialRecord and ProgressRecord tables by (YYYY-MM, metric_key)."""
+    buckets: dict[tuple[str, str], Decimal] = {}
+    has_sales_or_expense: set[str] = set()
+
+    for record in FinancialRecord.objects.filter(workspace=workspace, nature=FinancialRecord.Nature.ACTUAL):
+        m = record.occurred_on.strftime("%Y-%m")
+        has_sales_or_expense.add(m)
+        key = "revenue" if record.kind == FinancialRecord.Kind.SALE else "expenses"
+        buckets[(m, key)] = buckets.get((m, key), Decimal(0)) + record.amount
+
+    for m in has_sales_or_expense:
+        rev = buckets.get((m, "revenue"), Decimal(0))
+        exp = buckets.get((m, "expenses"), Decimal(0))
+        buckets[(m, "profit")] = rev - exp
+
+    for pr in ProgressRecord.objects.filter(workspace=workspace):
+        m = pr.period_start.strftime("%Y-%m")
+        buckets[(m, pr.metric)] = buckets.get((m, pr.metric), Decimal(0)) + pr.value
+
+    return buckets
+
+
+def plan_vs_actual_summary(
+    workspace,
+    *,
+    month: str | None = None,
+    metric_key: str | None = None,
+) -> dict[str, Any]:
+    """Compute plan-vs-actual comparisons and >15% flagged gaps for a workspace."""
+    plans_qs = MonthlyBusinessPlan.objects.filter(workspace=workspace)
+    if month:
+        year, mon = map(int, month.split("-"))
+        plans_qs = plans_qs.filter(month__year=year, month__month=mon)
+    if metric_key:
+        plans_qs = plans_qs.filter(metric_key=metric_key)
+
+    actuals = actual_values_by_month(workspace)
+    comparisons: list[dict[str, Any]] = []
+    flags: list[dict[str, Any]] = []
+
+    for plan in plans_qs.order_by("month", "metric_key"):
+        m_str = plan.month.strftime("%Y-%m")
+        actual_val = actuals.get((m_str, plan.metric_key))
+        # If there are financial records in that month for revenue/expenses, default missing side to 0
+        if actual_val is None and plan.metric_key in {"revenue", "expenses"}:
+            other = "expenses" if plan.metric_key == "revenue" else "revenue"
+            if (m_str, other) in actuals:
+                actual_val = Decimal("0")
+
+        result = calculate_plan_vs_actual(
+            planned_value=plan.planned_value,
+            actual_value=actual_val,
+            direction=plan.direction,
+            lower_target=plan.lower_target,
+            upper_target=plan.upper_target,
+        )
+        row = {
+            "id": str(plan.id),
+            "month": m_str,
+            "metric_key": plan.metric_key,
+            "metric_label": plan.metric_label,
+            "unit": plan.unit,
+            "currency": plan.currency or workspace.currency,
+            "source": plan.source,
+            "notes": plan.notes,
+            **result,
+        }
+        comparisons.append(row)
+        if result["flagged"]:
+            flags.append({
+                "id": str(plan.id),
+                "month": m_str,
+                "metric_key": plan.metric_key,
+                "metric_label": plan.metric_label,
+                "currency": plan.currency or workspace.currency,
+                "planned_value": result["planned_value"],
+                "actual_value": result["actual_value"],
+                "variance_value": result["variance_value"],
+                "variance_percentage": result["variance_percentage"],
+                "direction": plan.direction,
+                "status": result["status"],
+                "reason": result["explanation"],
+                "suggested_action": _suggested_review_action(plan.metric_key, plan.direction),
+            })
+
+    return {
+        "currency": workspace.currency,
+        "threshold_percentage": str(get_warning_threshold_pct().quantize(Decimal("0.01"))),
+        "comparisons": comparisons,
+        "flags": flags,
+        "flagged_count": len(flags),
     }

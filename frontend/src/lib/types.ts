@@ -7,6 +7,8 @@ export interface User {
   status: string;
   created_at: string;
   is_staff: boolean;
+  roles?: string[];
+  primary_role?: string;
 }
 
 export interface Fact {

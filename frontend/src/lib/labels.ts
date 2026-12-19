@@ -45,6 +45,7 @@ export const PHASE_LABELS: Record<string, string> = {
 };
 
 export const APPLICABILITY: Record<string, { label: string; tone: "danger" | "warning" | "info" | "success" | "neutral" }> = {
+  mandatory: { label: "Mandatory", tone: "danger" },
   mandatory_verified: { label: "Mandatory — verified", tone: "danger" },
   conditional: { label: "Conditional", tone: "warning" },
   recommended: { label: "Recommended", tone: "info" },

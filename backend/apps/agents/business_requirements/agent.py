@@ -17,7 +17,7 @@ from apps.agents.prompts import prompt_id, system_prompt
 from apps.agents.providers.base import ProviderError
 from apps.agents.schemas import RequirementsExplanationOutput
 from apps.requirements.retrieval import entry_matches_scope
-from apps.requirements.rules import STATUS_LABELS, FactsView, evaluate
+from apps.requirements.rules import STATUS_LABELS, FactsView, detect_business_type, evaluate, get_requirements
 from apps.requirements.services import search_passages
 
 COVERED_STATES = {"Andhra Pradesh"}
@@ -160,9 +160,17 @@ class BusinessRequirementsAgent(BaseAgent):
             status = "partial"
         order = {"mandatory_verified": 0, "needs_confirmation": 1, "conditional": 2, "recommended": 3, "not_applicable": 4}
         requirements.sort(key=lambda r: (order.get(r["status"], 9), r["level"] != "central"))
+        detected_type = detect_business_type(view_profile)
+        deterministic_rules = get_requirements(
+            view_profile,
+            business_type=detected_type,
+            jurisdiction={"country": country or "India", "state": state, "city": city},
+        )
         data = {
             "jurisdiction": {"country": country or "India", "state": state, "city": city},
+            "business_type": detected_type,
             "requirements": requirements,
+            "compliance_rules": deterministic_rules,
             "schemes": schemes,
             "coverage": {"covered": status == "completed", "notes": coverage_notes},
             "requirements_context": ctx.saved.get("requirements_context", {}),

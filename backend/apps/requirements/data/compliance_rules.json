@@ -1,0 +1,506 @@
+{
+  "_notice": "R3 Compliance Rules Library (owner-editable). General guidance only, not a legal determination. Every rule cites an official government or local-authority source.",
+  "version": "1.0",
+  "business_types": [
+    {
+      "key": "food_business",
+      "label": "Food & Beverage (Bakery, Cafe, Restaurant, Food Processing)"
+    },
+    {
+      "key": "retail_shop",
+      "label": "Retail Shop / Store"
+    },
+    {
+      "key": "manufacturing",
+      "label": "Manufacturing / Production Unit"
+    },
+    {
+      "key": "ecommerce_d2c",
+      "label": "E-Commerce / D2C Brand"
+    },
+    {
+      "key": "professional_services",
+      "label": "Professional / Consulting Services"
+    },
+    {
+      "key": "salon_personal_care",
+      "label": "Salon & Personal Care"
+    },
+    {
+      "key": "wholesale_distribution",
+      "label": "Wholesale & Distribution"
+    },
+    {
+      "key": "transport_logistics",
+      "label": "Transport & Logistics"
+    }
+  ],
+  "rules": [
+    {
+      "requirement_id": "fssai-registration",
+      "name": "FSSAI Registration or Licence",
+      "business_types": ["food_business"],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "mandatory",
+      "reason": "Food business operators in India must obtain an FSSAI registration or licence on the FoSCoS portal before operating.",
+      "conditions": [
+        "Applies to businesses manufacturing, processing, storing, distributing, or selling food.",
+        "Registration: annual turnover up to ₹1.5 crore for eligible small food businesses (including bakery wares and retail food shops).",
+        "State licence: annual turnover above ₹1.5 crore and up to ₹50 crore.",
+        "Central licence: annual turnover above ₹50 crore or specific central categories."
+      ],
+      "documents": [
+        "Photo identity proof and passport-size photograph of the food business operator",
+        "Proof of possession of premises (rent agreement, utility bill, or ownership document)",
+        "Food safety management system plan / declaration as prompted on FoSCoS",
+        "List of food categories and products to be handled (for State/Central licence)"
+      ],
+      "fee": {
+        "status": "verified",
+        "amount": 100,
+        "minimum": 100,
+        "maximum": 7500,
+        "currency": "INR",
+        "notes": "Per year as listed in FSSAI eligibility table: Registration ₹100; State licence ₹5,000; Central licence ₹7,500.",
+        "source_url": "https://foscos.fssai.gov.in/assets/docs/Revised_31thMarch2026KindofBusinessEligibility.pdf"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://foscos.fssai.gov.in/"
+      },
+      "steps": [
+        "Visit the official FoSCoS portal and select 'Apply for Registration / License'.",
+        "Select your state and the Kind of Business (e.g., Manufacturer of bakery wares or Retailer).",
+        "Upload the required documents and pay the applicable annual fee.",
+        "Track application status on FoSCoS until the certificate is issued."
+      ],
+      "official_url": "https://foscos.fssai.gov.in/",
+      "source_title": "FSSAI — FoSCoS Portal & Kind of Business Eligibility (updated 01.04.2026)",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Confirm your exact Kind of Business and turnover band on FoSCoS before applying.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Apply on the FoSCoS portal for the appropriate FSSAI tier before selling food."
+    },
+    {
+      "requirement_id": "gst-registration",
+      "name": "GST Registration",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "conditional",
+      "reason": "GST registration depends on aggregate annual turnover, supply type (goods vs services), state thresholds, and whether you sell inter-State or via e-commerce.",
+      "conditions": [
+        "Exclusive supply of goods: threshold is ₹40 lakh (₹20 lakh in special category states).",
+        "Supply of services or mixed supplies (including restaurant/food service): threshold is ₹20 lakh (₹10 lakh in specified special category states).",
+        "Compulsory registration applies irrespective of turnover for inter-State taxable supply of goods and certain e-commerce sellers."
+      ],
+      "documents": [
+        "PAN card of the business or proprietor",
+        "Aadhaar card of the proprietor / authorized signatory",
+        "Proof of principal place of business (electricity bill, rent agreement, or NOC)",
+        "Bank account statement or cancelled cheque",
+        "Passport-size photograph of the proprietor / partners / directors"
+      ],
+      "fee": {
+        "status": "verified",
+        "amount": 0,
+        "minimum": 0,
+        "maximum": 0,
+        "currency": "INR",
+        "notes": "No government registration fee on the official GST portal.",
+        "source_url": "https://www.gst.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://www.gst.gov.in/"
+      },
+      "steps": [
+        "Check whether your estimated turnover or inter-State / e-commerce sales trigger GST registration.",
+        "Visit gst.gov.in → Services → Registration → New Registration.",
+        "Complete Part A (PAN, mobile, email) to generate TRN, then complete Part B with business and premises documents.",
+        "Complete Aadhaar authentication and await ARN / GSTIN issuance."
+      ],
+      "official_url": "https://www.gst.gov.in/",
+      "source_title": "Goods and Services Tax (GST) Portal & GST Council Registration Flyer",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Confirm current turnover thresholds and compulsory registration categories on the GST portal or with a qualified tax professional.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Estimate annual turnover and verify whether inter-State or e-commerce rules apply."
+    },
+    {
+      "requirement_id": "udyam-registration",
+      "name": "Udyam (MSME) Registration",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "recommended",
+      "reason": "Udyam Registration is free and voluntary for eligible MSMEs in India and is commonly requested for government schemes, bank credit, and MSME support.",
+      "conditions": [
+        "Available to micro, small, and medium enterprises in India based on investment and turnover limits.",
+        "Free, online, and self-declaration based using Aadhaar and PAN."
+      ],
+      "documents": [
+        "Aadhaar number of the proprietor / managing partner / authorized signatory",
+        "PAN card of the enterprise / proprietor",
+        "Bank account details (IFSC and account number)",
+        "NIC activity code matching the business activity"
+      ],
+      "fee": {
+        "status": "verified",
+        "amount": 0,
+        "minimum": 0,
+        "maximum": 0,
+        "currency": "INR",
+        "notes": "Free of cost as stated on the official Ministry of MSME Udyam portal.",
+        "source_url": "https://udyamregistration.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://udyamregistration.gov.in/"
+      },
+      "steps": [
+        "Visit udyamregistration.gov.in (avoid unofficial third-party sites).",
+        "Select 'For New Entrepreneurs who are not Registered yet as MSME'.",
+        "Verify Aadhaar via OTP, enter PAN and enterprise details, and select the relevant NIC code.",
+        "Submit the self-declaration to receive the Udyam Registration Certificate."
+      ],
+      "official_url": "https://udyamregistration.gov.in/",
+      "source_title": "Ministry of MSME — Official Udyam Registration Portal",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Use only the official .gov.in portal; third-party websites may charge unauthorized fees.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Register on the official Udyam portal once your business entity and PAN details are ready."
+    },
+    {
+      "requirement_id": "local-trade-licence",
+      "name": "Local Municipal Trade Licence",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": "Andhra Pradesh",
+        "local_authority": "Urban Local Body / Municipal Corporation"
+      },
+      "applicability": "needs_confirmation",
+      "reason": "Businesses operating from commercial or physical premises within municipal limits typically require a trade licence from the local municipal authority.",
+      "conditions": [
+        "Applies to businesses operating from physical premises inside municipal corporation / municipality limits.",
+        "Fee structure, trade category, and renewal rules vary by city and urban local body."
+      ],
+      "documents": [
+        "Identity and address proof of the applicant",
+        "Proof of premises occupancy (lease/rent agreement or property tax receipt)",
+        "Site plan / premises details as required by the local municipal body",
+        "NOC from landlord or fire/pollution authority if applicable to the trade"
+      ],
+      "fee": {
+        "status": "variable",
+        "amount": null,
+        "minimum": null,
+        "maximum": null,
+        "currency": "INR",
+        "notes": "Confirm with the relevant authority.",
+        "source_url": "https://cdma.ap.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://cdma.ap.gov.in/"
+      },
+      "steps": [
+        "Confirm whether your premises fall within municipal corporation or municipality limits.",
+        "Check the trade licence category on the Andhra Pradesh CDMA portal or your local municipal office.",
+        "Submit the application with premises proof and pay the municipal fee."
+      ],
+      "official_url": "https://cdma.ap.gov.in/",
+      "source_title": "Commissioner & Director of Municipal Administration (CDMA), Government of Andhra Pradesh",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Municipal trade licence categories and fees vary by city/urban local body; confirm locally.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Confirm trade licence applicability and fee with your local municipal corporation."
+    },
+    {
+      "requirement_id": "shops-establishments",
+      "name": "Shops and Establishments Registration",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": "Andhra Pradesh",
+        "local_authority": "State Labour Department"
+      },
+      "applicability": "needs_confirmation",
+      "reason": "Commercial establishments, shops, and offices in the state are regulated under the state Shops and Establishments Act administered by the Labour Department.",
+      "conditions": [
+        "Applies to shops, commercial establishments, offices, and service premises depending on state rules and workforce size.",
+        "Home-based or online-only operations must confirm applicability with the state Labour Department."
+      ],
+      "documents": [
+        "Identity proof (Aadhaar / PAN) of the employer / owner",
+        "Proof of commercial establishment address (rent agreement or ownership proof)",
+        "Details of employees, working hours, and weekly holiday",
+        "Registration certificate of the entity (if partnership/company/LLP)"
+      ],
+      "fee": {
+        "status": "variable",
+        "amount": null,
+        "minimum": null,
+        "maximum": null,
+        "currency": "INR",
+        "notes": "Confirm with the relevant authority.",
+        "source_url": "https://labour.ap.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://labour.ap.gov.in/"
+      },
+      "steps": [
+        "Check the state Labour Department online portal for Shops & Establishments registration.",
+        "Prepare establishment address proof and employee count details.",
+        "Submit the registration form and retain the certificate for inspection."
+      ],
+      "official_url": "https://labour.ap.gov.in/",
+      "source_title": "Labour Department, Government of Andhra Pradesh",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "State-specific thresholds and exemptions vary; confirm current rules with the state Labour Department.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Confirm registration requirements for your establishment with the state Labour Department."
+    },
+    {
+      "requirement_id": "epf-registration",
+      "name": "Employees' Provident Fund (EPF) Registration",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "conditional",
+      "reason": "Under section 1(3) of the EPF & MP Act, 1952, EPF applies to covered establishments employing 20 or more persons.",
+      "conditions": [
+        "Applies when the establishment employs 20 or more persons in a covered class of establishments.",
+        "Voluntary coverage may be available below 20 employees."
+      ],
+      "documents": [
+        "PAN and registration proof of the establishment",
+        "Digital Signature Certificate (DSC) of the authorized signatory",
+        "Address proof and bank account details of the establishment",
+        "Employee details and wage register"
+      ],
+      "fee": {
+        "status": "not_verified",
+        "amount": null,
+        "minimum": null,
+        "maximum": null,
+        "currency": "INR",
+        "notes": "Confirm with the relevant authority.",
+        "source_url": "https://www.epfindia.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://www.epfindia.gov.in/"
+      },
+      "steps": [
+        "Confirm whether your workforce reaches 20 or more employees.",
+        "Register the establishment on the EPFO Unified Shram Suvidha / EPFO portal."
+      ],
+      "official_url": "https://www.epfindia.gov.in/",
+      "source_title": "Employees' Provident Fund Organisation (EPFO) — EPF & MP Act, 1952",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Reassess if your headcount grows to 20 or more employees.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Confirm headcount and register with EPFO if employing 20 or more persons."
+    },
+    {
+      "requirement_id": "esic-registration",
+      "name": "Employees' State Insurance (ESIC) Registration",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "professional_services",
+        "salon_personal_care",
+        "wholesale_distribution",
+        "transport_logistics"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "conditional",
+      "reason": "The ESI Act generally applies to factories and notified establishments with 10 or more employees in ESI-implemented areas.",
+      "conditions": [
+        "Applies when the establishment employs 10 or more persons in an ESI-implemented area.",
+        "Covers employees drawing wages up to ₹21,000 per month (₹25,000 for persons with disability)."
+      ],
+      "documents": [
+        "Registration certificate (Shops & Establishments or Factories Act)",
+        "PAN, bank details, and address proof of the establishment",
+        "List of employees with monthly wage details"
+      ],
+      "fee": {
+        "status": "not_verified",
+        "amount": null,
+        "minimum": null,
+        "maximum": null,
+        "currency": "INR",
+        "notes": "Confirm with the relevant authority.",
+        "source_url": "https://www.esic.gov.in/"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://www.esic.gov.in/"
+      },
+      "steps": [
+        "Confirm whether your area is an ESI-implemented area and if headcount reaches 10 or more.",
+        "Register on the ESIC / Shram Suvidha portal."
+      ],
+      "official_url": "https://www.esic.gov.in/",
+      "source_title": "Employees' State Insurance Corporation (ESIC)",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Coverage depends on whether the ESI scheme is implemented in your area.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Confirm local ESIC implementation and headcount threshold."
+    },
+    {
+      "requirement_id": "legal-metrology-packaged",
+      "name": "Legal Metrology (Packaged Commodities) Declarations",
+      "business_types": [
+        "food_business",
+        "retail_shop",
+        "manufacturing",
+        "ecommerce_d2c",
+        "wholesale_distribution"
+      ],
+      "jurisdiction": {
+        "country": "India",
+        "state": null,
+        "local_authority": null
+      },
+      "applicability": "conditional",
+      "reason": "Pre-packaged commodities sold in India must carry mandatory declarations under the Legal Metrology (Packaged Commodities) Rules, 2011.",
+      "conditions": [
+        "Applies only if you sell pre-packaged products packed in advance without the buyer present.",
+        "Requires manufacturer/packer name and address, generic name, net quantity, month/year of manufacture, MRP, and consumer care details."
+      ],
+      "documents": [
+        "Draft product packaging label with mandatory declarations",
+        "Packer/manufacturer registration details if applicable"
+      ],
+      "fee": {
+        "status": "not_verified",
+        "amount": null,
+        "minimum": null,
+        "maximum": null,
+        "currency": "INR",
+        "notes": "Confirm with the relevant authority.",
+        "source_url": "https://consumeraffairs.gov.in/pages/weight-and-measures"
+      },
+      "typical_time": {
+        "status": "not_verified",
+        "minimum_days": null,
+        "maximum_days": null,
+        "notes": "Typical time not verified.",
+        "source_url": "https://consumeraffairs.gov.in/pages/weight-and-measures"
+      },
+      "steps": [
+        "Determine whether any products are sold pre-packaged rather than packed on demand.",
+        "Verify both Legal Metrology and FSSAI (for food) labelling declarations before printing packaging."
+      ],
+      "official_url": "https://consumeraffairs.gov.in/pages/weight-and-measures",
+      "source_title": "Department of Consumer Affairs — Weights & Measures (Legal Metrology)",
+      "verified_at": "2026-12-18",
+      "warnings": [
+        "Food products must also comply with FSSAI packaging and labelling regulations.",
+        "General guidance only — not a legal determination."
+      ],
+      "next_action": "Ensure compliant label declarations before selling any pre-packaged goods."
+    }
+  ]
+}

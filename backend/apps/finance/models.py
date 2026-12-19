@@ -134,3 +134,42 @@ class ProgressRecord(models.Model):
 
     class Meta:
         ordering = ["-period_start", "metric"]
+
+
+class MonthlyBusinessPlan(models.Model):
+    """Monthly planned target for revenue, expenses, profit, sales_volume or custom metric (R3)."""
+
+    class Direction(models.TextChoices):
+        HIGHER_IS_BETTER = "higher_is_better", "Higher is better"
+        LOWER_IS_BETTER = "lower_is_better", "Lower is better"
+        TARGET_RANGE = "target_range", "Target range"
+
+    class Source(models.TextChoices):
+        USER = "user", "User entered"
+        ROADMAP = "roadmap", "Roadmap"
+        FINANCIAL_MODEL = "financial_model", "Financial model"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey("businesses.Workspace", on_delete=models.CASCADE, related_name="monthly_plans")
+    month = models.DateField(help_text="First day of the target month (YYYY-MM-01).")
+    metric_key = models.CharField(max_length=60)
+    metric_label = models.CharField(max_length=120)
+    planned_value = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True)
+    unit = models.CharField(max_length=30, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    direction = models.CharField(max_length=20, choices=Direction.choices, default=Direction.HIGHER_IS_BETTER)
+    lower_target = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True)
+    upper_target = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True)
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.USER)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-month", "metric_key"]
+        constraints = [
+            models.UniqueConstraint(fields=["workspace", "month", "metric_key"], name="uniq_workspace_month_metric")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.workspace_id} {self.month:%Y-%m} {self.metric_key}"

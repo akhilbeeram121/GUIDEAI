@@ -10,5 +10,13 @@ class AuthRateThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
+class AuthLoginThrottle(AuthRateThrottle):
+    scope = "auth_login"
+
+
+class AuthRegisterThrottle(AuthRateThrottle):
+    scope = "auth_register"
+
+
 class UserScopedThrottle(ScopedRateThrottle):
     """Scoped throttle keyed by authenticated user (expensive LLM/search endpoints, PRD §21)."""

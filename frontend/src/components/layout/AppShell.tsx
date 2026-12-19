@@ -1,4 +1,4 @@
-import { Bell, Building2, Calculator, ChartLine, ChevronDown, Compass, FileText, Landmark, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare, Milestone, Plug, Plus, Settings, Sparkles, UserRound, Users } from "lucide-react";
+import { Bell, Building2, Calculator, ChartLine, ChevronDown, Compass, FileText, Landmark, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare, Milestone, Plug, Plus, Settings, ShieldAlert, ShieldCheck, Sparkles, UserRound, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
 
@@ -42,6 +42,8 @@ const NAV = [
     heading: "Data",
     items: [
       { to: "integrations", label: "Integrations", icon: Plug },
+      { to: "mentor-access", label: "Mentor access", icon: ShieldCheck },
+      { to: "mentor-recommendations", label: "Mentor feedback", icon: MessageSquare },
       { to: "settings", label: "Business settings", icon: Settings },
     ],
   },
@@ -83,6 +85,8 @@ function BusinessSwitcher({ businessId }: { businessId?: string }) {
 }
 
 function SidebarContent({ businessId, onNavigate }: { businessId?: string; onNavigate?: () => void }) {
+  const { user } = useAuth();
+  const isAdmin = Boolean(user?.roles?.includes("admin"));
   return (
     <div className="flex h-full flex-col gap-5 bg-navy px-3 py-4 text-white">
       <Link to="/app" className="px-2" onClick={onNavigate}>
@@ -121,6 +125,11 @@ function SidebarContent({ businessId, onNavigate }: { businessId?: string; onNav
         <div className="flex-1 px-2 text-sm text-white/70">Select or create a business to see its workspace.</div>
       )}
       <div className="border-t border-white/10 pt-3">
+        {isAdmin ? (
+          <NavLink to="/app/admin/audit" onClick={onNavigate} className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+            <ShieldAlert className="size-4" aria-hidden="true" /> Admin audit log
+          </NavLink>
+        ) : null}
         <NavLink to="/app/account" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
           <UserRound className="size-4" aria-hidden="true" /> Account & privacy
         </NavLink>

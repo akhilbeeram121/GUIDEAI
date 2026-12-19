@@ -7,6 +7,8 @@ from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
 
+from apps.accounts.audit_service import record_audit
+from apps.accounts.models import AuditLog
 from apps.agents.orchestrator import request_roadmap_revision
 from apps.analytics.events import track
 from apps.businesses.services import latest_version
@@ -133,15 +135,25 @@ class TaskListView(WorkspaceScopedMixin, APIView):
 class TaskDetailView(APIView):
     @extend_schema(responses=TaskSerializer, summary="One task")
     def get(self, request, task_id):
-        return envelope(TaskSerializer(owned(BusinessTask, request, task_id)).data)
+        return envelope(TaskSerializer(owned(BusinessTask, request, task_id, require_tasks=True)).data)
 
     @extend_schema(request=TaskWriteSerializer, responses=TaskSerializer, summary="Update status, due window, notes or dependencies")
     def patch(self, request, task_id):
-        task = owned(BusinessTask, request, task_id)
+        task = owned(BusinessTask, request, task_id, require_tasks=True)
         serializer = TaskWriteSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         _apply(task, serializer.validated_data, request)
         task.refresh_from_db()
+        record_audit(
+            "task.updated",
+            outcome=AuditLog.Outcome.SUCCESS,
+            actor=request.user,
+            target_type="task",
+            target_id=task.id,
+            workspace=task.workspace,
+            request=request,
+            metadata={"status": task.status},
+        )
         return envelope(TaskSerializer(task).data)
 
     @extend_schema(summary="Delete a task you created (roadmap tasks are cancelled instead)")

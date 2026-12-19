@@ -7,6 +7,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.views import APIView
 
+from apps.accounts.audit_service import record_audit
+from apps.accounts.models import AuditLog, MentorWorkspaceAccess
+from apps.accounts.role_service import ROLE_ENTREPRENEUR, require_role
 from apps.businesses.models import ProfileVersion, Workspace
 from apps.businesses.profile_schema import GROUPS, field_catalog
 from apps.businesses.serializers import (
@@ -30,17 +33,30 @@ class ProfileSchemaView(APIView):
 class WorkspaceListView(APIView):
     @extend_schema(responses=WorkspaceListSerializer(many=True), summary="List your business workspaces")
     def get(self, request):
-        qs = Workspace.objects.filter(owner=request.user).select_related("profile")
+        shared_ids = MentorWorkspaceAccess.objects.filter(
+            mentor=request.user, status=MentorWorkspaceAccess.Status.ACTIVE
+        ).values_list("workspace_id", flat=True)
+        qs = Workspace.objects.filter(Q(owner=request.user) | Q(id__in=shared_ids)).select_related("profile").distinct()
         if request.query_params.get("status"):
             qs = qs.filter(status=request.query_params["status"])
         return envelope(WorkspaceListSerializer(qs, many=True).data)
 
     @extend_schema(request=WorkspaceCreateSerializer, responses=WorkspaceDetailSerializer, summary="Create a business workspace (FR-001)")
     def post(self, request):
+        require_role(request.user, ROLE_ENTREPRENEUR)
         serializer = WorkspaceCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         workspace = create_workspace(request.user, name=data["name"], currency=data["currency"], timezone_name=data["timezone"], locale=data["locale"])
+        record_audit(
+            "business.created",
+            outcome=AuditLog.Outcome.SUCCESS,
+            actor=request.user,
+            target_type="workspace",
+            target_id=workspace.id,
+            workspace=workspace,
+            request=request,
+        )
         return envelope(WorkspaceDetailSerializer(workspace).data, status=status.HTTP_201_CREATED)
 
 
@@ -68,11 +84,29 @@ class WorkspaceDetailView(WorkspaceScopedMixin, APIView):
             if changes and latest_version(workspace):
                 warnings.append("Profile changes are saved as a draft. Confirm them to create a new profile version; earlier reports are kept.")
         workspace.refresh_from_db()
+        record_audit(
+            "business.updated",
+            outcome=AuditLog.Outcome.SUCCESS,
+            actor=request.user,
+            target_type="workspace",
+            target_id=workspace.id,
+            workspace=workspace,
+            request=request,
+        )
         return envelope(WorkspaceDetailSerializer(workspace).data, warnings=warnings)
 
     @extend_schema(summary="Delete a workspace and all its data")
     def delete(self, request, business_id):
         workspace = self.get_workspace()
+        wid = str(workspace.id)
+        record_audit(
+            "business.deleted",
+            outcome=AuditLog.Outcome.SUCCESS,
+            actor=request.user,
+            target_type="workspace",
+            target_id=wid,
+            request=request,
+        )
         workspace.delete()
         return envelope({"deleted": True})
 

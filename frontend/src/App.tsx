@@ -33,6 +33,9 @@ const ReportDetail = lazy(() => import("@/pages/business/ReportDetail"));
 const Chat = lazy(() => import("@/pages/business/Chat"));
 const Integrations = lazy(() => import("@/pages/business/Integrations"));
 const BusinessSettings = lazy(() => import("@/pages/business/BusinessSettings"));
+const AdminAudit = lazy(() => import("@/pages/AdminAudit"));
+const MentorAccess = lazy(() => import("@/pages/MentorAccess"));
+const MentorRecommendations = lazy(() => import("@/pages/MentorRecommendations"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -77,6 +80,7 @@ const router = createBrowserRouter([
       { path: "new", element: <NewBusiness /> },
       { path: "notifications", element: <NotificationsPage /> },
       { path: "account", element: <AccountPage /> },
+      { path: "admin/audit", element: <AdminAudit /> },
       {
         path: "b/:businessId",
         element: <BusinessLayout />,
@@ -99,6 +103,8 @@ const router = createBrowserRouter([
           { path: "chat/:conversationId", element: <Chat /> },
           { path: "integrations", element: <Integrations /> },
           { path: "settings", element: <BusinessSettings /> },
+          { path: "mentor-access", element: <MentorAccess /> },
+          { path: "mentor-recommendations", element: <MentorRecommendations /> },
         ],
       },
       { path: "*", element: <NotFound /> },

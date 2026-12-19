@@ -119,3 +119,39 @@ class BusinessRequirement(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+
+
+class ComplianceChecklistItem(models.Model):
+    """Persisted user progress for a deterministic compliance requirement (R3)."""
+
+    class ProgressStatus(models.TextChoices):
+        NOT_STARTED = "not_started", "Not started"
+        IN_PROGRESS = "in_progress", "In progress"
+        SUBMITTED = "submitted", "Submitted"
+        COMPLETED = "completed", "Completed"
+        BLOCKED = "blocked", "Blocked"
+        NOT_APPLICABLE = "not_applicable", "Not applicable"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey("businesses.Workspace", on_delete=models.CASCADE, related_name="compliance_checklist_items")
+    requirement_id = models.SlugField(max_length=100)
+    status = models.CharField(max_length=20, choices=ProgressStatus.choices, default=ProgressStatus.NOT_STARTED)
+    applicability = models.CharField(max_length=30, blank=True)
+    notes = models.TextField(blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    document_checklist = models.JSONField(default=dict, blank=True)
+    last_verified_at = models.DateField(null=True, blank=True)
+    needs_review = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["workspace", "requirement_id"], name="uniq_workspace_compliance_item")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.workspace_id}:{self.requirement_id} ({self.status})"

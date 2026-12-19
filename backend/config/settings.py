@@ -146,7 +146,7 @@ WHITENOISE_ROOT = FRONTEND_DIST_DIR if FRONTEND_DIST_DIR.is_dir() else None
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Sessions, cookies and transport security -------------------------------------------
-SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_HTTPONLY = env_bool("DJANGO_SESSION_COOKIE_HTTPONLY", True)
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = env_int("GUIDAI_SESSION_AGE_SECONDS", 60 * 60 * 24 * 14)
 CSRF_COOKIE_HTTPONLY = False  # The SPA reads the token and echoes it in X-CSRFToken.
@@ -155,12 +155,19 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
 if not DEBUG and not TESTING:
-    SESSION_COOKIE_SECURE = env_bool("GUIDAI_SECURE_COOKIES", True)
-    CSRF_COOKIE_SECURE = env_bool("GUIDAI_SECURE_COOKIES", True)
-    SECURE_SSL_REDIRECT = env_bool("GUIDAI_SSL_REDIRECT", True)
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", env_bool("GUIDAI_SECURE_COOKIES", True))
+    CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", env_bool("GUIDAI_SECURE_COOKIES", True))
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", env_bool("GUIDAI_SSL_REDIRECT", True))
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_HSTS_SECONDS = env_int("GUIDAI_HSTS_SECONDS", 31536000)
+    SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", env_int("GUIDAI_HSTS_SECONDS", 31536000))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+else:
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", False)
+    CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", False)
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", False)
+    SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", 0)
+
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", [])
 
 # --- Django REST Framework ----------------------------------------------------------------
 REST_FRAMEWORK = {
@@ -177,7 +184,16 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [],
     "DEFAULT_THROTTLE_RATES": {
         "auth": env_str("GUIDAI_THROTTLE_AUTH", "30/min"),
-        "analysis": env_str("GUIDAI_THROTTLE_ANALYSIS", "30/hour"),
+        "auth_login": env_str("THROTTLE_AUTH_LOGIN", "10/min"),
+        "auth_register": env_str("THROTTLE_AUTH_REGISTER", "5/min"),
+        "analysis": env_str("THROTTLE_ANALYSIS", env_str("GUIDAI_THROTTLE_ANALYSIS", "30/min")),
+        "search": env_str("THROTTLE_SEARCH", "30/min"),
+        "financial": env_str("THROTTLE_FINANCIAL", "60/min"),
+        "reports": env_str("THROTTLE_REPORTS", "30/min"),
+        "exports": env_str("THROTTLE_EXPORTS", env_str("GUIDAI_THROTTLE_EXPORT", "10/min")),
+        "mentor": env_str("THROTTLE_MENTOR", "60/min"),
+        "admin": env_str("THROTTLE_ADMIN", "60/min"),
+        "audit": env_str("THROTTLE_AUDIT", "30/min"),
         "chat": env_str("GUIDAI_THROTTLE_CHAT", "120/hour"),
         "import": env_str("GUIDAI_THROTTLE_IMPORT", "60/hour"),
         "export": env_str("GUIDAI_THROTTLE_EXPORT", "20/hour"),
@@ -290,6 +306,8 @@ GUIDAI = {
     "ENCRYPTION_KEY": env_str("GUIDAI_ENCRYPTION_KEY"),
     "ENABLE_SANDBOX_CONNECTOR": env_bool("GUIDAI_ENABLE_SANDBOX_CONNECTOR", DEBUG or TESTING),
 }
+
+PLAN_ACTUAL_WARNING_THRESHOLD_PCT = env_int("PLAN_ACTUAL_WARNING_THRESHOLD_PCT", 15)
 
 LOG_LEVEL = env_str("GUIDAI_LOG_LEVEL", "INFO")
 LOGGING = {

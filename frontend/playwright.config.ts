@@ -36,7 +36,7 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: `npx vite --port ${frontendPort} --strictPort`,
+      command: `npx vite --host 127.0.0.1 --port ${frontendPort} --strictPort`,
       url: `http://127.0.0.1:${frontendPort}`,
       reuseExistingServer: false,
       timeout: 120_000,

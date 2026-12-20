@@ -6,6 +6,261 @@ info:
     is wrapped in an envelope: {request_id, status, data, warnings, errors}. Authentication
     uses Django session cookies; unsafe methods require the X-CSRFToken header.'
 paths:
+  /api/accessibility/health/:
+    get:
+      operationId: accessibility_health_retrieve
+      summary: VoiceStudio and translation provider health
+      tags:
+      - accessibility
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/accessibility/languages/:
+    get:
+      operationId: accessibility_languages_retrieve
+      summary: Supported accessibility languages
+      tags:
+      - accessibility
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/accessibility/speak/:
+    post:
+      operationId: accessibility_speak_create
+      summary: Synthesize speech audio via VoiceStudio
+      tags:
+      - accessibility
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpeakRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/accessibility/transcribe/:
+    post:
+      operationId: accessibility_transcribe_create
+      summary: Transcribe uploaded speech audio via VoiceStudio
+      tags:
+      - accessibility
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TranscribeRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TranscribeRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/accessibility/translate/:
+    post:
+      operationId: accessibility_translate_create
+      summary: Translate text via self-hosted IndicTrans2
+      tags:
+      - accessibility
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslateRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/accessibility/voices/:
+    get:
+      operationId: accessibility_voices_retrieve
+      summary: List available VoiceStudio TTS voices
+      tags:
+      - accessibility
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/account/delete/:
     post:
       operationId: account_delete_create
@@ -35,6 +290,855 @@ paths:
       summary: Download all account data as JSON
       tags:
       - account
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/audit-logs/:
+    get:
+      operationId: admin_audit_logs_retrieve
+      summary: Admin-only read-only paginated security audit logs
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/dashboard/summary/:
+    get:
+      operationId: admin_dashboard_summary_retrieve
+      summary: Admin dashboard platform summary statistics (aggregate queries only)
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/dashboard/trends/:
+    get:
+      operationId: admin_dashboard_trends_retrieve
+      summary: Admin dashboard daily aggregated trends
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+        description: 7d, 30d, or 90d
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/:
+    get:
+      operationId: admin_mentors_retrieve
+      summary: Admin-only paginated list of mentors and assignment counts
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/{mentor_id}/:
+    get:
+      operationId: admin_mentors_retrieve_2
+      summary: Admin-only safe mentor details and workspace assignment summaries
+      parameters:
+      - in: path
+        name: mentor_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/assignments/:
+    post:
+      operationId: admin_mentors_assignments_create
+      summary: Admin-only audited mentor workspace assignment
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAssignMentorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminAssignMentorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminAssignMentorRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/assignments/{access_id}/revoke/:
+    post:
+      operationId: admin_mentors_assignments_revoke_create
+      summary: Admin-only revoke a mentor workspace assignment
+      parameters:
+      - in: path
+        name: access_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/create/:
+    post:
+      operationId: admin_mentors_create_create
+      summary: Admin-only direct mentor creation with temporary password
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectMentorCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DirectMentorCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DirectMentorCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/invitations/:
+    get:
+      operationId: admin_mentors_invitations_retrieve
+      summary: Admin-only list of mentor invitations
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/invitations/{invitation_id}/resend/:
+    post:
+      operationId: admin_mentors_invitations_resend_create
+      summary: Admin-only resend a mentor invitation with a fresh single-use token
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/invitations/{invitation_id}/revoke/:
+    post:
+      operationId: admin_mentors_invitations_revoke_create
+      summary: Admin-only revoke a pending mentor invitation
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/invite/:
+    post:
+      operationId: admin_mentors_invite_create
+      summary: Admin-only create a single-use mentor invitation
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteMentorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InviteMentorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InviteMentorRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/mentors/workspaces/:
+    get:
+      operationId: admin_mentors_workspaces_retrieve
+      summary: Admin-only safe list of workspaces for mentor assignment
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/users/:
+    get:
+      operationId: admin_users_retrieve
+      summary: Admin-only paginated, searchable, filterable list of users
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: admin_users_create
+      summary: Admin-only create a mentor (or role) account
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/users/{user_id}/roles/:
+    post:
+      operationId: admin_users_roles_create
+      summary: Admin-only role assignment or removal
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminRoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminRoleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/admin/users/{user_id}/roles/{role}/:
+    delete:
+      operationId: admin_users_roles_destroy
+      summary: Admin-only remove a specific role from a user
+      parameters:
+      - in: path
+        name: role
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/users/{user_id}/status/:
+    post:
+      operationId: admin_users_status_create
+      summary: Admin-only activate or deactivate user
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminUserStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminUserStatusRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: admin_users_status_partial_update
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
       security:
       - cookieAuth: []
       responses:
@@ -1267,6 +2371,165 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/businesses/{business_id}/compliance/:
+    get:
+      operationId: businesses_compliance_retrieve
+      summary: Deterministic compliance checklist across 8+ business types with persisted
+        progress
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/compliance/{requirement_id}/:
+    get:
+      operationId: businesses_compliance_retrieve_2
+      summary: Retrieve one compliance requirement and its persisted checklist progress
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    patch:
+      operationId: businesses_compliance_partial_update
+      summary: Update checklist progress, documents, or notes
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChecklistItemUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChecklistItemUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChecklistItemUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/businesses/{business_id}/conversations/:
     get:
       operationId: businesses_conversations_list
@@ -1603,6 +2866,52 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/businesses/{business_id}/growth-tracker/:
+    get:
+      operationId: businesses_growth_tracker_retrieve
+      summary: 'Combined growth tracker: plans, actuals, variance, and flags'
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/businesses/{business_id}/import-batches/:
     get:
       operationId: businesses_import_batches_retrieve
@@ -1799,6 +3108,108 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/businesses/{business_id}/loans/options/:
+    get:
+      operationId: businesses_loans_options_retrieve
+      summary: Suggested EMI and loan options derived from business profile
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_loans_options_create
+      summary: Calculate EMI schedule and evaluate Indian business loan options
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanOptionsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoanOptionsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoanOptionsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/businesses/{business_id}/market-findings/:
     get:
       operationId: businesses_market_findings_list
@@ -1832,6 +3243,315 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/MarketFinding'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/mentor-access/:
+    get:
+      operationId: businesses_mentor_access_list
+      summary: List mentor access grants for a workspace
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MentorAccess'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_mentor_access_create
+      summary: Grant mentor access to a workspace
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorAccessGrantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorAccessGrantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorAccessGrantRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MentorAccess'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/mentor-comments/:
+    get:
+      operationId: businesses_mentor_comments_list
+      summary: List mentor comments on a workspace
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MentorComment'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_mentor_comments_create
+      summary: Add a mentor comment
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorCommentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorCommentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorCommentCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MentorComment'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/mentor-recommendations/:
+    get:
+      operationId: businesses_mentor_recommendations_list
+      summary: List mentor roadmap recommendations
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MentorRecommendation'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_mentor_recommendations_create
+      summary: Propose a mentor recommendation
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MentorRecommendation'
                   warnings:
                     type: array
                     items: {}
@@ -1935,6 +3655,109 @@ paths:
                     - error
                   data:
                     $ref: '#/components/schemas/Metric'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/monthly-plans/:
+    get:
+      operationId: businesses_monthly_plans_list
+      summary: List monthly business plans
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MonthlyPlan'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: businesses_monthly_plans_create
+      summary: Create a monthly plan target
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonthlyPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MonthlyPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MonthlyPlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MonthlyPlan'
                   warnings:
                     type: array
                     items: {}
@@ -2145,6 +3968,98 @@ paths:
     get:
       operationId: businesses_performance_retrieve
       summary: Monthly actual versus planned performance
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/plan-vs-actual/:
+    get:
+      operationId: businesses_plan_vs_actual_retrieve
+      summary: Plan-versus-actual comparison and variance status
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/plan-vs-actual/flags/:
+    get:
+      operationId: businesses_plan_vs_actual_flags_retrieve
+      summary: Flagged plan-versus-actual gaps above threshold
       parameters:
       - in: path
         name: business_id
@@ -2697,6 +4612,110 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/RoadmapVersion'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/sensitivity/:
+    post:
+      operationId: businesses_sensitivity_create
+      summary: Price and volume sensitivity curve (±20%) and 5×5 profit matrix
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensitivityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SensitivityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SensitivityRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/support-centres/:
+    get:
+      operationId: businesses_support_centres_retrieve
+      summary: Nearby incubators, DICs, and MSME support centres from curated official
+        directory
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
                   warnings:
                     type: array
                     items: {}
@@ -3794,6 +5813,279 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/mentor-access/{access_id}/:
+    patch:
+      operationId: mentor_access_partial_update
+      summary: Update mentor permissions
+      parameters:
+      - in: path
+        name: access_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mentor-access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorAccessUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorAccessUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorAccessUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MentorAccess'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/mentor-access/{access_id}/revoke/:
+    post:
+      operationId: mentor_access_revoke_create
+      summary: Revoke mentor access (preserves history)
+      parameters:
+      - in: path
+        name: access_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mentor-access
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: mentor_access_revoke_destroy
+      parameters:
+      - in: path
+        name: access_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mentor-access
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/mentor-comments/{comment_id}/:
+    patch:
+      operationId: mentor_comments_partial_update
+      summary: Resolve a mentor comment (owner only)
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mentor-comments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/mentor-invitations/accept/:
+    post:
+      operationId: mentor_invitations_accept_create
+      summary: Accept a single-use mentor invitation and set password
+      tags:
+      - mentor-invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/mentor-recommendations/{rec_id}/review/:
+    post:
+      operationId: mentor_recommendations_review_create
+      summary: Accept or reject a mentor recommendation (owner only)
+      parameters:
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mentor-recommendations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorRecommendationReviewRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MentorRecommendation'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/metrics/{metric_id}/:
     delete:
       operationId: metrics_destroy
@@ -3807,6 +6099,79 @@ paths:
         required: true
       tags:
       - metrics
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/monthly-plans/{plan_id}/:
+    patch:
+      operationId: monthly_plans_partial_update
+      summary: Update a monthly plan target
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - monthly-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMonthlyPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMonthlyPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMonthlyPlanRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/MonthlyPlan'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    delete:
+      operationId: monthly_plans_destroy
+      summary: Delete a monthly plan target
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - monthly-plans
       security:
       - cookieAuth: []
       responses:
@@ -4094,6 +6459,57 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/reports/{report_id}/narrate/:
+    post:
+      operationId: reports_narrate_create
+      summary: Narrate a report section via VoiceStudio
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportNarrateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/reports/{report_id}/pdf/:
     get:
       operationId: reports_pdf_retrieve
@@ -4116,6 +6532,207 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/reports/{report_id}/summary/:
+    get:
+      operationId: reports_summary_retrieve
+      summary: Get cached AI business summary for a report
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+    post:
+      operationId: reports_summary_create
+      summary: Generate (or reuse) a grounded AI business summary and optionally translate
+        only the summary
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportSummaryRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/reports/{report_id}/summary/narrate/:
+    post:
+      operationId: reports_summary_narrate_create
+      summary: Narrate only the validated AI business summary via VoiceStudio
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportSummaryNarrateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/reports/{report_id}/translate/:
+    post:
+      operationId: reports_translate_create
+      summary: Translate a report into a regional language without overwriting the
+        original
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportTranslateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
           description: ''
   /api/reports/compare/:
     get:
@@ -4559,6 +7176,27 @@ paths:
           description: No response body
 components:
   schemas:
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 16
+          maxLength: 256
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+        password_confirmation:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - password
+      - password_confirmation
+      - token
     AccountDeleteRequest:
       type: object
       properties:
@@ -4572,16 +7210,87 @@ components:
       required:
       - confirm
       - password
-    ActionEnum:
+    AdminAssignMentorRequest:
+      type: object
+      properties:
+        workspace_id:
+          type: string
+          format: uuid
+        mentor_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 300
+        can_view_profile:
+          type: boolean
+          default: true
+        can_view_reports:
+          type: boolean
+          default: true
+        can_view_financials:
+          type: boolean
+          default: false
+        can_view_tasks:
+          type: boolean
+          default: true
+        can_comment:
+          type: boolean
+          default: true
+      required:
+      - mentor_id
+      - reason
+      - workspace_id
+    AdminCreateUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+        full_name:
+          type: string
+          default: ''
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role66cEnum'
+          default: mentor
+      required:
+      - email
+      - password
+    AdminRoleActionEnum:
       enum:
-      - unknown
-      - skip
-      - back
+      - assign
+      - remove
       type: string
       description: |-
-        * `unknown` - unknown
-        * `skip` - skip
-        * `back` - back
+        * `assign` - assign
+        * `remove` - remove
+    AdminRoleRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/AdminRoleActionEnum'
+        role:
+          $ref: '#/components/schemas/Role66cEnum'
+      required:
+      - action
+      - role
+    AdminUserStatusRequest:
+      type: object
+      properties:
+        is_active:
+          type: boolean
+      required:
+      - is_active
     AgentExecution:
       type: object
       properties:
@@ -5016,6 +7725,22 @@ components:
         * `volume` - Expected units sold per month
         * `wastage` - Wastage rate
         * `working_capital` - Working capital
+    ChecklistItemUpdateStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - submitted
+      - completed
+      - blocked
+      - not_applicable
+      type: string
+      description: |-
+        * `not_started` - Not started
+        * `in_progress` - In progress
+        * `submitted` - Submitted
+        * `completed` - Completed
+        * `blocked` - Blocked
+        * `not_applicable` - Not applicable
     Competitor:
       type: object
       properties:
@@ -5359,6 +8084,48 @@ components:
         * `AUD` - AUD
         * `CAD` - CAD
         * `JPY` - JPY
+    DecisionEnum:
+      enum:
+      - accept
+      - reject
+      type: string
+      description: |-
+        * `accept` - accept
+        * `reject` - reject
+    DirectMentorCreateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          default: ''
+          maxLength: 80
+        last_name:
+          type: string
+          default: ''
+          maxLength: 80
+        temporary_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - email
+      - temporary_password
+    DirectionEnum:
+      enum:
+      - higher_is_better
+      - lower_is_better
+      - target_range
+      type: string
+      description: |-
+        * `higher_is_better` - Higher is better
+        * `lower_is_better` - Lower is better
+        * `target_range` - Target range
     Evidence:
       type: object
       properties:
@@ -5544,6 +8311,24 @@ components:
         * `financials` - financials
         * `requirements` - requirements
         * `roadmap` - roadmap
+    InviteMentorRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          default: ''
+          maxLength: 80
+        last_name:
+          type: string
+          default: ''
+          maxLength: 80
+      required:
+      - email
     KindFcfEnum:
       enum:
       - onboarding
@@ -5564,6 +8349,29 @@ components:
         * `estimate` - Estimate
         * `hypothesis` - Hypothesis
         * `user_provided` - User provided
+    LoanOptionsRequest:
+      type: object
+      properties:
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        annual_rate_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,3})?$
+          nullable: true
+        tenure_months:
+          type: integer
+          maximum: 360
+          minimum: 1
+          default: 36
+        moratorium_months:
+          type: integer
+          maximum: 36
+          minimum: 0
+          default: 0
     LoginRequest:
       type: object
       properties:
@@ -5619,6 +8427,223 @@ components:
       - finding
       - id
       - label
+    MentorAccess:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        workspace_id:
+          type: string
+          format: uuid
+          readOnly: true
+        mentor_id:
+          type: string
+          format: uuid
+          readOnly: true
+        mentor_email:
+          type: string
+          format: email
+          readOnly: true
+        mentor_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/MentorAccessStatusEnum'
+        can_view_profile:
+          type: boolean
+        can_view_reports:
+          type: boolean
+        can_view_financials:
+          type: boolean
+        can_view_tasks:
+          type: boolean
+        can_comment:
+          type: boolean
+        granted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - granted_at
+      - id
+      - mentor_email
+      - mentor_id
+      - mentor_name
+      - workspace_id
+    MentorAccessGrantRequest:
+      type: object
+      properties:
+        mentor_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        can_view_profile:
+          type: boolean
+          default: true
+        can_view_reports:
+          type: boolean
+          default: true
+        can_view_financials:
+          type: boolean
+          default: false
+        can_view_tasks:
+          type: boolean
+          default: true
+        can_comment:
+          type: boolean
+          default: true
+      required:
+      - mentor_email
+    MentorAccessStatusEnum:
+      enum:
+      - active
+      - revoked
+      type: string
+      description: |-
+        * `active` - Active
+        * `revoked` - Revoked
+    MentorComment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        workspace_id:
+          type: string
+          format: uuid
+          readOnly: true
+        mentor_email:
+          type: string
+          format: email
+          readOnly: true
+        target_type:
+          $ref: '#/components/schemas/TargetTypeEnum'
+        target_id:
+          type: string
+          maxLength: 120
+        comment:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/MentorCommentStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - comment
+      - created_at
+      - id
+      - mentor_email
+      - workspace_id
+    MentorCommentCreateRequest:
+      type: object
+      properties:
+        target_type:
+          allOf:
+          - $ref: '#/components/schemas/TargetTypeEnum'
+          default: roadmap
+        target_id:
+          type: string
+          default: ''
+          maxLength: 120
+        comment:
+          type: string
+          minLength: 2
+          maxLength: 2000
+      required:
+      - comment
+    MentorCommentStatusEnum:
+      enum:
+      - open
+      - resolved
+      type: string
+      description: |-
+        * `open` - Open
+        * `resolved` - Resolved
+    MentorRecommendation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        workspace_id:
+          type: string
+          format: uuid
+          readOnly: true
+        mentor_email:
+          type: string
+          format: email
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        rationale:
+          type: string
+          maxLength: 2000
+        proposed_changes: {}
+        status:
+          $ref: '#/components/schemas/MentorRecommendationStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - id
+      - mentor_email
+      - rationale
+      - title
+      - workspace_id
+    MentorRecommendationCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+        rationale:
+          type: string
+          minLength: 3
+          maxLength: 2000
+        proposed_changes: {}
+      required:
+      - rationale
+      - title
+    MentorRecommendationReviewRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionEnum'
+      required:
+      - decision
+    MentorRecommendationStatusEnum:
+      enum:
+      - proposed
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `proposed` - Proposed
+        * `accepted` - Accepted
+        * `rejected` - Rejected
     Message:
       type: object
       properties:
@@ -5627,7 +8652,7 @@ components:
           format: uuid
           readOnly: true
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/MessageRoleEnum'
         content:
           type: string
         metadata: {}
@@ -5640,6 +8665,16 @@ components:
       - created_at
       - id
       - role
+    MessageCreateActionEnum:
+      enum:
+      - unknown
+      - skip
+      - back
+      type: string
+      description: |-
+        * `unknown` - unknown
+        * `skip` - skip
+        * `back` - back
     MessageCreateRequest:
       type: object
       properties:
@@ -5649,7 +8684,17 @@ components:
         answer:
           $ref: '#/components/schemas/StructuredAnswerRequest'
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/MessageCreateActionEnum'
+    MessageRoleEnum:
+      enum:
+      - user
+      - assistant
+      - system
+      type: string
+      description: |-
+        * `user` - User
+        * `assistant` - Assistant
+        * `system` - System
     Metric:
       type: object
       properties:
@@ -5735,6 +8780,120 @@ components:
         * `financial_feasibility` - financial_feasibility
         * `business_requirements` - business_requirements
         * `strategy_roadmap` - strategy_roadmap
+    MonthlyPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        month:
+          type: string
+          description: YYYY-MM or YYYY-MM-DD
+        metric_key:
+          type: string
+          maxLength: 60
+        metric_label:
+          type: string
+          maxLength: 120
+        planned_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        unit:
+          type: string
+          maxLength: 30
+        currency:
+          type: string
+          maxLength: 3
+        direction:
+          $ref: '#/components/schemas/DirectionEnum'
+        lower_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        upper_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        source:
+          $ref: '#/components/schemas/MonthlyPlanSourceEnum'
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - metric_key
+      - metric_label
+      - month
+      - updated_at
+    MonthlyPlanRequest:
+      type: object
+      properties:
+        month:
+          type: string
+          minLength: 1
+          description: YYYY-MM or YYYY-MM-DD
+        metric_key:
+          type: string
+          minLength: 1
+          maxLength: 60
+        metric_label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        planned_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        unit:
+          type: string
+          maxLength: 30
+        currency:
+          type: string
+          maxLength: 3
+        direction:
+          $ref: '#/components/schemas/DirectionEnum'
+        lower_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        upper_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        source:
+          $ref: '#/components/schemas/MonthlyPlanSourceEnum'
+        notes:
+          type: string
+      required:
+      - metric_key
+      - metric_label
+      - month
+    MonthlyPlanSourceEnum:
+      enum:
+      - user
+      - roadmap
+      - financial_model
+      type: string
+      description: |-
+        * `user` - User entered
+        * `roadmap` - Roadmap
+        * `financial_model` - Financial model
     NatureEnum:
       enum:
       - actual
@@ -5836,6 +8995,20 @@ components:
           type: string
           format: date
           nullable: true
+    PatchedChecklistItemUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ChecklistItemUpdateStatusEnum'
+        notes:
+          type: string
+          maxLength: 2000
+        document_checklist:
+          type: object
+          additionalProperties:
+            type: boolean
+        needs_review:
+          type: boolean
     PatchedCompetitorWriteRequest:
       type: object
       properties:
@@ -5882,6 +9055,61 @@ components:
               minLength: 1
               maxLength: 120
           maxItems: 20
+    PatchedMentorAccessUpdateRequest:
+      type: object
+      properties:
+        can_view_profile:
+          type: boolean
+        can_view_reports:
+          type: boolean
+        can_view_financials:
+          type: boolean
+        can_view_tasks:
+          type: boolean
+        can_comment:
+          type: boolean
+    PatchedMonthlyPlanRequest:
+      type: object
+      properties:
+        month:
+          type: string
+          minLength: 1
+          description: YYYY-MM or YYYY-MM-DD
+        metric_key:
+          type: string
+          minLength: 1
+          maxLength: 60
+        metric_label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        planned_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        unit:
+          type: string
+          maxLength: 30
+        currency:
+          type: string
+          maxLength: 3
+        direction:
+          $ref: '#/components/schemas/DirectionEnum'
+        lower_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        upper_target:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        source:
+          $ref: '#/components/schemas/MonthlyPlanSourceEnum'
+        notes:
+          type: string
     PatchedProfileUpdateRequest:
       type: object
       properties:
@@ -6007,6 +9235,10 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+        locale:
+          type: string
+          minLength: 1
+          maxLength: 16
         status:
           $ref: '#/components/schemas/Status244Enum'
         facts:
@@ -6177,7 +9409,7 @@ components:
           maxLength: 300
         source:
           allOf:
-          - $ref: '#/components/schemas/SourceEnum'
+          - $ref: '#/components/schemas/RecordSourceEnum'
           readOnly: true
         source_id:
           type: string
@@ -6242,6 +9474,16 @@ components:
       - currency
       - kind
       - occurred_on
+    RecordSourceEnum:
+      enum:
+      - manual
+      - csv
+      - integration
+      type: string
+      description: |-
+        * `manual` - Manual entry
+        * `csv` - CSV import
+        * `integration` - Accounting integration
     RegisterRequest:
       type: object
       properties:
@@ -6439,6 +9681,94 @@ components:
       - status
       - title
       - version
+    ReportNarrateRequest:
+      type: object
+      properties:
+        section:
+          allOf:
+          - $ref: '#/components/schemas/SectionEnum'
+          default: summary
+        language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        voice:
+          type: string
+          minLength: 1
+          default: default
+          maxLength: 80
+        speed:
+          type: number
+          format: double
+          maximum: 2.0
+          minimum: 0.5
+          default: 1.0
+        response_format:
+          allOf:
+          - $ref: '#/components/schemas/ResponseFormatEnum'
+          default: mp3
+    ReportSummaryNarrateRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        voice:
+          type: string
+          minLength: 1
+          default: default
+          maxLength: 80
+        speed:
+          type: number
+          format: double
+          maximum: 2.0
+          minimum: 0.5
+          default: 1.0
+        response_format:
+          allOf:
+          - $ref: '#/components/schemas/ResponseFormatEnum'
+          default: mp3
+    ReportSummaryRequestRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        force:
+          type: boolean
+          default: false
+    ReportTranslateRequest:
+      type: object
+      properties:
+        target_language:
+          type: string
+          minLength: 1
+          maxLength: 16
+        source_language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        force:
+          type: boolean
+          default: false
+      required:
+      - target_language
+    ResponseFormatEnum:
+      enum:
+      - mp3
+      - wav
+      - opus
+      type: string
+      description: |-
+        * `mp3` - mp3
+        * `wav` - wav
+        * `opus` - opus
     RetryRequest:
       type: object
       properties:
@@ -6503,26 +9833,125 @@ components:
       - created_at
       - id
       - version
-    RoleEnum:
+    Role66cEnum:
       enum:
-      - user
-      - assistant
-      - system
+      - entrepreneur
+      - mentor
+      - admin
       type: string
       description: |-
-        * `user` - User
-        * `assistant` - Assistant
-        * `system` - System
-    SourceEnum:
+        * `entrepreneur` - entrepreneur
+        * `mentor` - mentor
+        * `admin` - admin
+    SectionEnum:
       enum:
-      - manual
-      - csv
-      - integration
+      - summary
+      - market
+      - competitors
+      - financials
+      - requirements
+      - risks
+      - roadmap
+      - full
       type: string
       description: |-
-        * `manual` - Manual entry
-        * `csv` - CSV import
-        * `integration` - Accounting integration
+        * `summary` - summary
+        * `market` - market
+        * `competitors` - competitors
+        * `financials` - financials
+        * `requirements` - requirements
+        * `risks` - risks
+        * `roadmap` - roadmap
+        * `full` - full
+    SensitivityRequest:
+      type: object
+      properties:
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        variable_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        units:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        fixed_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        wastage_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,3})?$
+          nullable: true
+        unit_label:
+          type: string
+          minLength: 1
+          default: unit
+          maxLength: 40
+        max_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '20.00'
+        step_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '5.00'
+    SpeakRequestRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        source_language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        auto_translate:
+          type: boolean
+          default: false
+        voice:
+          type: string
+          minLength: 1
+          default: default
+          maxLength: 80
+        speed:
+          type: number
+          format: double
+          maximum: 2.0
+          minimum: 0.5
+          default: 1.0
+        response_format:
+          allOf:
+          - $ref: '#/components/schemas/ResponseFormatEnum'
+          default: mp3
+        business_id:
+          type: string
+          format: uuid
+          nullable: true
+        section_key:
+          type: string
+          minLength: 1
+          default: custom
+          maxLength: 64
+      required:
+      - text
     Status244Enum:
       enum:
       - active
@@ -6552,6 +9981,20 @@ components:
           maxLength: 60
         value:
           nullable: true
+    TargetTypeEnum:
+      enum:
+      - profile
+      - report
+      - financial_summary
+      - task
+      - roadmap
+      type: string
+      description: |-
+        * `profile` - Profile
+        * `report` - Report
+        * `financial_summary` - Financial summary
+        * `task` - Task
+        * `roadmap` - Roadmap
     Task:
       type: object
       properties:
@@ -6727,6 +10170,47 @@ components:
             type: string
             format: uuid
           maxItems: 20
+    TranscribeRequestRequest:
+      type: object
+      properties:
+        audio:
+          type: string
+          format: binary
+        language:
+          type: string
+          default: auto
+          maxLength: 16
+        business_id:
+          type: string
+          format: uuid
+          nullable: true
+        prompt:
+          type: string
+          maxLength: 500
+        translate_to_english:
+          type: boolean
+          default: false
+      required:
+      - audio
+    TranslateRequestRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        source_language:
+          type: string
+          minLength: 1
+          default: en-IN
+          maxLength: 16
+        target_language:
+          type: string
+          minLength: 1
+          maxLength: 16
+      required:
+      - target_language
+      - text
     TriggerEnum:
       enum:
       - user
@@ -6765,12 +10249,22 @@ components:
           readOnly: true
           title: Staff status
           description: Designates whether the user can log into this admin site.
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        primary_role:
+          type: string
+          readOnly: true
       required:
       - created_at
       - email
       - full_name
       - id
       - is_staff
+      - primary_role
+      - roles
       - status
     UserStatusEnum:
       enum:
@@ -6845,6 +10339,9 @@ components:
           type: integer
           nullable: true
           readOnly: true
+        location:
+          type: string
+          readOnly: true
         profile:
           type: object
           additionalProperties: {}
@@ -6854,6 +10351,7 @@ components:
       - created_at
       - id
       - latest_revision
+      - location
       - name
       - profile
       - short_id
@@ -6900,11 +10398,15 @@ components:
           type: integer
           nullable: true
           readOnly: true
+        location:
+          type: string
+          readOnly: true
       required:
       - completeness
       - created_at
       - id
       - latest_revision
+      - location
       - name
       - short_id
       - updated_at

@@ -24,7 +24,6 @@ from apps.accessibility.language import (
 from apps.agents.intents import classify_intent
 from apps.agents.models import AgentExecution, ExecutionStatus
 from apps.agents.orchestrator import run_quick_finance
-from apps.agents.prompts import system_prompt
 from apps.agents.providers.base import CallBudget, CallContext, ProviderError
 from apps.agents.providers.llm import get_llm_provider
 from apps.agents.registry import COMPETITORS, FINANCE, LABELS, MARKET, MODULE_ORDER, REQUIREMENTS

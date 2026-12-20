@@ -14,7 +14,6 @@ from apps.agents.business_understanding.onboarding import progress as onboarding
 from apps.agents.models import AgentExecution, ExecutionStatus
 from apps.businesses.models import Workspace
 from apps.businesses.profile_schema import completeness, fact_value
-from apps.businesses.services import latest_version
 from apps.common.money import decimal_str
 from apps.finance.models import FinancialRecord
 from apps.finance.services import estimated_monthly

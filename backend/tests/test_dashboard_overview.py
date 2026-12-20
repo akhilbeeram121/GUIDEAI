@@ -105,7 +105,7 @@ def test_overview_analysis_progress_and_task_prioritization(client, user):
     )
     t_blocked_by_dep.dependencies.add(t_dep)
 
-    t_today = BusinessTask.objects.create(
+    BusinessTask.objects.create(
         workspace=ws,
         roadmap_version=roadmap,
         title="Compare local café prices",
@@ -113,7 +113,7 @@ def test_overview_analysis_progress_and_task_prioritization(client, user):
         status=BusinessTask.Status.NOT_STARTED,
         due_date=today,
     )
-    t_overdue = BusinessTask.objects.create(
+    BusinessTask.objects.create(
         workspace=ws,
         roadmap_version=roadmap,
         title="Verify shop rent terms",

@@ -21,7 +21,6 @@ from pydantic import BaseModel, Field
 
 from apps.accessibility.exceptions import (
     AccessibilityError,
-    TranslationProviderUnavailable,
 )
 from apps.accessibility.language import has_script, language_name
 from apps.accessibility.models import ReportSummary, TranslatedReportSummary

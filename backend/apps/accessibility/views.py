@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
@@ -22,13 +23,6 @@ from apps.accessibility.serializers import (
     TranscribeRequestSerializer,
     TranslateRequestSerializer,
 )
-from apps.accessibility.summary_service import (
-    generate_or_get_summary,
-    get_cached_summary,
-    get_or_translate_summary,
-    narrate_report_summary,
-    serialize_summary_payload,
-)
 from apps.accessibility.services import (
     accessibility_health_summary,
     ensure_voice_enabled,
@@ -40,8 +34,14 @@ from apps.accessibility.services import (
     translate_text_cached,
     validate_audio_upload,
 )
+from apps.accessibility.summary_service import (
+    generate_or_get_summary,
+    get_cached_summary,
+    get_or_translate_summary,
+    narrate_report_summary,
+    serialize_summary_payload,
+)
 from apps.common.envelope import envelope, error_payload
-from rest_framework.response import Response
 
 
 def _handle_accessibility_error(exc: AccessibilityError) -> Response:

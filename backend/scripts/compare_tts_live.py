@@ -53,7 +53,7 @@ def main() -> int:
 
     after = el.health().extra
     after_used = after.get("characters_used", 0)
-    print(f"\n=== ElevenLabs Free Quota Used By Benchmark ===")
+    print("\n=== ElevenLabs Free Quota Used By Benchmark ===")
     print(f"Before: {before_used} | After: {after_used} | Delta: {after_used - before_used} chars | Remaining: {after.get('characters_remaining')}")
     return 0
 

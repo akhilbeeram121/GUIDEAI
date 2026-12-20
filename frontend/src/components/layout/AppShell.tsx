@@ -235,12 +235,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             Demo mode: research results come from labelled fixtures (“Demo data”), not real sources.
           </div>
         ) : null}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 border-b border-border bg-background/85 px-3 backdrop-blur sm:gap-2 sm:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">
             <Menu />
           </Button>
           <div className="flex-1" />
-          <VoiceStatusIndicator compact />
+          <div className="hidden sm:inline-flex">
+            <VoiceStatusIndicator compact />
+          </div>
           <VoiceModeToggle />
           <LanguageSelector businessId={businessId} />
           <NotificationBell />

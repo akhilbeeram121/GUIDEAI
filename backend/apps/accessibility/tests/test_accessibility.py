@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import io
-import uuid
 import wave
 
 import pytest

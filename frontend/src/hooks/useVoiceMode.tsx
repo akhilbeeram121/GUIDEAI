@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { persistLocale, type SupportedLocale } from "@/lib/i18n";
 
@@ -51,6 +52,7 @@ function safeSet(key: string, value: string): void {
 
 export function VoiceModeProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
+  const { user } = useAuth();
   const [voiceMode, setVoiceModeState] = useState<boolean>(() => safeGet(VOICE_MODE_KEY) === "1");
   const [locale, setLocaleState] = useState<SupportedLocale>(() => {
     const current = i18n.language;
@@ -108,8 +110,12 @@ export function VoiceModeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshHealth();
-  }, [refreshHealth]);
+    if (user) {
+      void refreshHealth();
+    } else {
+      setHealth(null);
+    }
+  }, [user, refreshHealth]);
 
   return (
     <VoiceModeContext.Provider

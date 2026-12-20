@@ -16,7 +16,7 @@ export function LanguageSelector({ businessId, className = "" }: { businessId?: 
         value={locale}
         onChange={(e) => void setLocale(e.target.value as SupportedLocale, businessId)}
         aria-label={t("voice.selectLanguage")}
-        className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="h-9 max-w-[112px] rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:max-w-none sm:px-2.5 sm:text-sm"
       >
         {SUPPORTED_LOCALES.map((item) => (
           <option key={item.code} value={item.code}>

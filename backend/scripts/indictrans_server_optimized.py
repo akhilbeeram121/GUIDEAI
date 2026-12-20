@@ -153,7 +153,7 @@ def translate(request: TranslationRequest):
                 translated_segments = translate_batch(
                     text_segments, source, target, tokenizer, model, processor
                 )
-                for idx, val in zip(text_indices, translated_segments):
+                for idx, val in zip(text_indices, translated_segments, strict=True):
                     parts[idx] = val
 
             translated = " ".join(p for p in parts if p).strip()

@@ -721,6 +721,12 @@ def finalize_run(run: AnalysisRun, calls: list[CallContext]) -> AnalysisRun:
     }
     run.save(update_fields=["status", "finished_at", "external_calls_used", "is_demo", "summary"])
     build_report(run)
+    try:
+        from apps.reports.viability import evaluate_run_viability
+
+        evaluate_run_viability(run)
+    except Exception:
+        logger.exception("Viability assessment calculation failed for run %s", run.id)
     return run
 
 

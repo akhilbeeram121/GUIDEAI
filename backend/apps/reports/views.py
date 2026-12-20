@@ -14,8 +14,9 @@ from apps.common.envelope import envelope
 from apps.common.scoping import WorkspaceScopedMixin, owned
 from apps.common.throttles import UserScopedThrottle
 from apps.reports.compare import compare_reports
-from apps.reports.models import BusinessReport
+from apps.reports.models import BusinessReport, BusinessViabilityAssessment
 from apps.reports.pdf import render_report_pdf
+from apps.reports.viability import ScoreHistoryService, evaluate_run_viability
 
 
 class ReportListSerializer(serializers.ModelSerializer):
@@ -131,3 +132,90 @@ class ReportCompareView(APIView):
         if base.workspace_id != target.workspace_id:
             raise ValidationError({"target": ["Both reports must belong to the same business."]})
         return envelope(compare_reports(base, target))
+
+
+class ViabilityAssessmentSerializer(serializers.ModelSerializer):
+    business_id = serializers.UUIDField(source="workspace_id", read_only=True)
+    analysis_id = serializers.UUIDField(read_only=True)
+    report_id = serializers.UUIDField(read_only=True, allow_null=True)
+    profile_revision = serializers.IntegerField(source="profile_version.revision", read_only=True, allow_null=True)
+    is_outdated = serializers.SerializerMethodField()
+
+    class Meta:
+        model = BusinessViabilityAssessment
+        fields = [
+            "id", "business_id", "analysis_id", "report_id", "profile_version", "profile_revision",
+            "overall_score", "classification",
+            "market_score", "financial_score", "competition_score",
+            "operational_score", "compliance_score", "risk_score",
+            "category_details", "evidence_confidence", "confidence_details",
+            "decision", "decision_summary", "decision_reasons",
+            "strengths", "weaknesses", "recommended_improvements",
+            "critical_blockers", "missing_information", "evidence_references",
+            "scoring_version", "evaluation_status", "is_demo", "is_outdated",
+            "created_at", "updated_at",
+        ]
+
+    def get_is_outdated(self, obj: BusinessViabilityAssessment) -> bool:
+        latest = latest_version(obj.workspace)
+        if latest is not None and obj.profile_version_id and latest.id != obj.profile_version_id:
+            return True
+        return False
+
+
+class LatestViabilityView(WorkspaceScopedMixin, APIView):
+    require_reports = True
+
+    @extend_schema(responses=ViabilityAssessmentSerializer, summary="Latest saved business viability assessment")
+    def get(self, request, business_id):
+        workspace = self.get_workspace()
+        assessment = BusinessViabilityAssessment.objects.filter(workspace=workspace).select_related("profile_version").order_by("-created_at").first()
+        if assessment is None:
+            latest_run = workspace.analysis_runs.order_by("-created_at").first()
+            if latest_run is not None and latest_run.status in {"completed", "partial", "needs_input"}:
+                assessment = evaluate_run_viability(latest_run)
+        if assessment is None:
+            raise NotFound("No viability assessment has been calculated for this business yet.")
+        return envelope(ViabilityAssessmentSerializer(assessment).data)
+
+
+class ViabilityHistoryView(WorkspaceScopedMixin, APIView):
+    require_reports = True
+
+    @extend_schema(summary="Historical business viability scores")
+    def get(self, request, business_id):
+        return envelope(ScoreHistoryService.build_history(self.get_workspace()))
+
+
+class AnalysisViabilityView(APIView):
+    @extend_schema(responses=ViabilityAssessmentSerializer, summary="Viability assessment for a specific analysis run")
+    def get(self, request, run_id):
+        from django.shortcuts import get_object_or_404
+
+        from apps.agents.models import AnalysisRun
+
+        run = get_object_or_404(
+            AnalysisRun.objects.select_related("workspace", "profile_version"),
+            id=run_id,
+            workspace__owner=request.user,
+        )
+        assessment = run.viability_assessments.order_by("-created_at").first()
+        if assessment is None:
+            assessment = evaluate_run_viability(run)
+        return envelope(ViabilityAssessmentSerializer(assessment).data)
+
+
+class AnalysisViabilityRetryView(APIView):
+    @extend_schema(responses=ViabilityAssessmentSerializer, summary="Recalculate viability assessment without rerunning AI agents")
+    def post(self, request, run_id):
+        from django.shortcuts import get_object_or_404
+
+        from apps.agents.models import AnalysisRun
+
+        run = get_object_or_404(
+            AnalysisRun.objects.select_related("workspace", "profile_version"),
+            id=run_id,
+            workspace__owner=request.user,
+        )
+        assessment = evaluate_run_viability(run)
+        return envelope(ViabilityAssessmentSerializer(assessment).data)

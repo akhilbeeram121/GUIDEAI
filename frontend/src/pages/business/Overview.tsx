@@ -3,6 +3,7 @@ import { ArrowRight, CircleAlert, FileText, Map, Sparkles, TriangleAlert } from 
 import { Link } from "react-router";
 
 import { AiAssistantInput } from "@/components/dashboard/AiAssistantInput";
+import type { ViabilityAssessment } from "@/components/viability/types";
 import { AnalysisProgressCard } from "@/components/dashboard/AnalysisProgressCard";
 import { FinancialOverviewCard } from "@/components/dashboard/FinancialOverviewCard";
 import { QuickAccessModules } from "@/components/dashboard/QuickAccessModules";
@@ -25,6 +26,11 @@ export default function Overview() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: keys.overview(business.id),
     queryFn: () => api<OverviewData>(`/businesses/${business.id}/overview/`),
+  });
+  const viability = useQuery({
+    queryKey: keys.viabilityLatest(business.id),
+    queryFn: () => api<ViabilityAssessment>(`/businesses/${business.id}/viability/latest/`),
+    retry: false,
   });
 
   if (isLoading) return <LoadingBlock label="Loading dashboard" />;
@@ -179,6 +185,43 @@ export default function Overview() {
           />
         </div>
       </div>
+
+      {/* 4b. Compact Business Viability Summary */}
+      {viability.data ? (
+        <Card className="rounded-[14px] border-[#E4E9F2] bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#EDF5FF] text-xl font-bold text-[#0B1B45]">
+                {viability.data.overall_score !== null ? Math.round(viability.data.overall_score) : "—"}
+              </div>
+              <div>
+                <p className="text-xs font-semibold tracking-wider text-[#667085] uppercase">Business Viability</p>
+                <p className="text-base font-semibold text-[#0B1B45]">
+                  {viability.data.classification}
+                  {viability.data.decision === "yes"
+                    ? " · YES — Proceed"
+                    : viability.data.decision === "no"
+                      ? " · NO — Revise plan"
+                      : " · Decision pending"}
+                </p>
+                {viability.data.is_outdated ? (
+                  <p className="text-xs text-[#D97706]">Business details changed since last analysis.</p>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link to={`${base}/analysis/${viability.data.analysis_id}`}>View viability dashboard</Link>
+              </Button>
+              {viability.data.report_id ? (
+                <Button asChild size="sm" className="bg-[#155EEF] text-white hover:bg-[#124BCC]">
+                  <Link to={`${base}/reports/${viability.data.report_id}`}>View report</Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </Card>
+      ) : null}
 
       {/* 5. Key Insights, Risks & Latest Report / Roadmap Snapshot */}
       {(data.insights?.length > 0 || data.risks?.length > 0 || data.latest_report || data.roadmap) ? (

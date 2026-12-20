@@ -1211,6 +1211,96 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/analyses/{run_id}/viability/:
+    get:
+      operationId: analyses_viability_retrieve
+      summary: Viability assessment for a specific analysis run
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - analyses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ViabilityAssessment'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/analyses/{run_id}/viability/retry/:
+    post:
+      operationId: analyses_viability_retry_create
+      summary: Recalculate viability assessment without rerunning AI agents
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - analyses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ViabilityAssessment'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/analysis-runs/{run_id}/:
     get:
       operationId: analysis_runs_retrieve
@@ -4878,6 +4968,97 @@ paths:
                 - warnings
                 - errors
           description: ''
+  /api/businesses/{business_id}/viability/history/:
+    get:
+      operationId: businesses_viability_history_retrieve
+      summary: Historical business viability scores
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
+  /api/businesses/{business_id}/viability/latest/:
+    get:
+      operationId: businesses_viability_latest_retrieve
+      summary: Latest saved business viability assessment
+      parameters:
+      - in: path
+        name: business_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - error
+                  data:
+                    $ref: '#/components/schemas/ViabilityAssessment'
+                  warnings:
+                    type: array
+                    items: {}
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiError'
+                required:
+                - request_id
+                - status
+                - data
+                - warnings
+                - errors
+          description: ''
   /api/competitors/{competitor_id}/:
     get:
       operationId: competitors_retrieve
@@ -8108,14 +8289,6 @@ components:
         * `AUD` - AUD
         * `CAD` - CAD
         * `JPY` - JPY
-    DecisionEnum:
-      enum:
-      - accept
-      - reject
-      type: string
-      description: |-
-        * `accept` - accept
-        * `reject` - reject
     DirectMentorCreateRequest:
       type: object
       properties:
@@ -8150,6 +8323,16 @@ components:
         * `higher_is_better` - Higher is better
         * `lower_is_better` - Lower is better
         * `target_range` - Target range
+    EvaluationStatusEnum:
+      enum:
+      - completed
+      - incomplete
+      - failed
+      type: string
+      description: |-
+        * `completed` - Completed
+        * `incomplete` - Incomplete
+        * `failed` - Failed
     Evidence:
       type: object
       properties:
@@ -8207,6 +8390,18 @@ components:
       - id
       - source_title
       - source_type
+    EvidenceConfidenceEnum:
+      enum:
+      - high_confidence
+      - moderate_confidence
+      - low_confidence
+      - insufficient_evidence
+      type: string
+      description: |-
+        * `high_confidence` - High Confidence
+        * `moderate_confidence` - Moderate Confidence
+        * `low_confidence` - Low Confidence
+        * `insufficient_evidence` - Insufficient Evidence
     EvidenceSourceTypeEnum:
       enum:
       - web_search
@@ -8651,11 +8846,19 @@ components:
       required:
       - rationale
       - title
+    MentorRecommendationReviewDecisionEnum:
+      enum:
+      - accept
+      - reject
+      type: string
+      description: |-
+        * `accept` - accept
+        * `reject` - reject
     MentorRecommendationReviewRequest:
       type: object
       properties:
         decision:
-          $ref: '#/components/schemas/DecisionEnum'
+          $ref: '#/components/schemas/MentorRecommendationReviewDecisionEnum'
       required:
       - decision
     MentorRecommendationStatusEnum:
@@ -10298,6 +10501,117 @@ components:
       description: |-
         * `active` - Active
         * `deactivated` - Deactivated
+    ViabilityAssessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_id:
+          type: string
+          format: uuid
+          readOnly: true
+        analysis_id:
+          type: string
+          format: uuid
+          readOnly: true
+        report_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        profile_version:
+          type: string
+          format: uuid
+          nullable: true
+        profile_revision:
+          type: integer
+          readOnly: true
+          nullable: true
+        overall_score:
+          type: number
+          format: double
+          nullable: true
+        classification:
+          type: string
+          maxLength: 40
+        market_score:
+          type: number
+          format: double
+          nullable: true
+        financial_score:
+          type: number
+          format: double
+          nullable: true
+        competition_score:
+          type: number
+          format: double
+          nullable: true
+        operational_score:
+          type: number
+          format: double
+          nullable: true
+        compliance_score:
+          type: number
+          format: double
+          nullable: true
+        risk_score:
+          type: number
+          format: double
+          nullable: true
+        category_details: {}
+        evidence_confidence:
+          $ref: '#/components/schemas/EvidenceConfidenceEnum'
+        confidence_details: {}
+        decision:
+          $ref: '#/components/schemas/ViabilityAssessmentDecisionEnum'
+        decision_summary:
+          type: string
+        decision_reasons: {}
+        strengths: {}
+        weaknesses: {}
+        recommended_improvements: {}
+        critical_blockers: {}
+        missing_information: {}
+        evidence_references: {}
+        scoring_version:
+          type: string
+          maxLength: 32
+        evaluation_status:
+          $ref: '#/components/schemas/EvaluationStatusEnum'
+        is_demo:
+          type: boolean
+        is_outdated:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - analysis_id
+      - business_id
+      - created_at
+      - id
+      - is_outdated
+      - profile_revision
+      - report_id
+      - updated_at
+    ViabilityAssessmentDecisionEnum:
+      enum:
+      - 'yes'
+      - 'no'
+      - pending
+      type: string
+      description: |-
+        * `yes` - Proceed with current plan
+        * `no` - Revise plan before investing
+        * `pending` - Decision pending
     WorkspaceCreateRequest:
       type: object
       properties:

@@ -9,6 +9,8 @@ import { MissingInputsCard } from "@/components/common/MissingInputsCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Callout, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { useLatestReport } from "@/components/sections/useReport";
+import { ViabilityScoreGauge } from "@/components/viability/ViabilityScoreGauge";
+import type { ViabilityAssessment } from "@/components/viability/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -142,6 +144,11 @@ export default function Profile() {
   const assumptions = useQuery({ queryKey: keys.assumptions(business.id), queryFn: () => api<Assumption[]>(`/businesses/${business.id}/assumptions/`) });
   const runs = useQuery({ queryKey: keys.runs(business.id), queryFn: () => api<AnalysisRun[]>(`/businesses/${business.id}/analysis-runs/`) });
   const latestReport = useLatestReport(business.id);
+  const latestViability = useQuery({
+    queryKey: keys.viabilityLatest(business.id),
+    queryFn: () => api<ViabilityAssessment>(`/businesses/${business.id}/viability/latest/`),
+    retry: false,
+  });
   const removeAssumption = useMutation({
     mutationFn: (id: string) => api(`/assumptions/${id}/`, { method: "DELETE" }),
     onSuccess: () => {
@@ -247,6 +254,69 @@ export default function Profile() {
           </div>
         </Callout>
       ) : null}
+      {latestViability.data ? (
+        <Card className="rounded-[16px] border-[#E4E9F2] bg-white p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[20px] font-semibold text-[#0B1B45]">Business Health &amp; Viability</h2>
+              {latestViability.data.is_outdated ? (
+                <p className="mt-0.5 text-xs font-medium text-[#D97706]">
+                  Business details have changed since your last analysis.
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {latestViability.data.report_id ? (
+                <Button asChild size="sm" variant="outline">
+                  <Link to={`/app/b/${business.id}/reports/${latestViability.data.report_id}`}>
+                    <FileText className="size-3.5" aria-hidden="true" /> View Full Report
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild size="sm" className="bg-[#155EEF] text-white hover:bg-[#124BCC]">
+                <Link to={`/app/b/${business.id}/analysis`}>
+                  <RefreshCw className="size-3.5" aria-hidden="true" /> {latestViability.data.is_outdated ? "Re-analyse" : "Run New Analysis"}
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:items-center">
+            <ViabilityScoreGauge
+              score={latestViability.data.overall_score}
+              classification={latestViability.data.classification}
+              confidence={latestViability.data.evidence_confidence}
+              analyzedAt={latestViability.data.created_at}
+              timezone={business.timezone}
+              compact
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold tracking-wider text-[#667085] uppercase">Top Risks</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-[#475467]">
+                  {(latestViability.data.weaknesses.length ? latestViability.data.weaknesses : ["No major risks recorded."]).slice(0, 3).map((w, i) => (
+                    <li key={i}>• {w}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="text-xs font-semibold tracking-wider text-[#667085] uppercase">Recommended Improvements</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-[#475467]">
+                  {(latestViability.data.recommended_improvements.length
+                    ? latestViability.data.recommended_improvements.map((x) => x.action)
+                    : ["No immediate improvements pending."]
+                  )
+                    .slice(0, 3)
+                    .map((a, i) => (
+                      <li key={i}>• {a}</li>
+                    ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </Card>
+      ) : null}
+
       {!activityKnown ? <Callout tone="warning" title="Activity is required">Add what the business does. Missing activity blocks analysis.</Callout> : null}
       {state.latest_version && state.has_unconfirmed_changes ? (
         <Callout tone="info" title="Unconfirmed changes" icon={History}>

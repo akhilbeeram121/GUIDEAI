@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, FileText, LoaderCircle, RefreshCw } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowLeft, ArrowRight, CircleCheck, FileText, LoaderCircle, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -8,6 +8,8 @@ import { MissingInputsCard } from "@/components/common/MissingInputsCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Callout, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { DemoBadge } from "@/components/common/Evidence";
+import { ViabilityDashboard } from "@/components/viability/ViabilityDashboard";
+import type { ViabilityAssessment, ViabilityHistory } from "@/components/viability/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -54,9 +56,46 @@ export default function RunDetail() {
   });
   const finished = !!run.data && !ACTIVE.has(run.data.status);
   const status = run.data?.status;
+  const wasActiveRef = useRef(false);
+  const [transitionPhase, setTransitionPhase] = useState<"idle" | "celebrating" | "revealed">("idle");
+
+  const viability = useQuery({
+    queryKey: keys.analysisViability(runId!),
+    queryFn: () => api<ViabilityAssessment>(`/analyses/${runId}/viability/`),
+    enabled: finished,
+  });
+  const viabilityHistory = useQuery({
+    queryKey: keys.viabilityHistory(business.id),
+    queryFn: () => api<ViabilityHistory>(`/businesses/${business.id}/viability/history/`),
+    enabled: finished,
+  });
+  const retryViability = useMutation({
+    mutationFn: () => api<ViabilityAssessment>(`/analyses/${runId}/viability/retry/`, { method: "POST" }),
+    onSuccess: () => {
+      viability.refetch();
+      queryClient.invalidateQueries({ queryKey: keys.viabilityLatest(business.id) });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
   useEffect(() => {
-    if (status && !ACTIVE.has(status)) queryClient.invalidateQueries({ queryKey: ["business", business.id] });
-  }, [status, business.id, queryClient]);
+    if (status && ACTIVE.has(status)) {
+      wasActiveRef.current = true;
+    } else if (status && !ACTIVE.has(status)) {
+      queryClient.invalidateQueries({ queryKey: ["business", business.id] });
+      queryClient.invalidateQueries({ queryKey: keys.viabilityLatest(business.id) });
+      if (wasActiveRef.current && transitionPhase === "idle") {
+        const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+          setTransitionPhase("revealed");
+        } else {
+          setTransitionPhase("celebrating");
+          const t = window.setTimeout(() => setTransitionPhase("revealed"), 750);
+          return () => window.clearTimeout(t);
+        }
+      }
+    }
+  }, [status, business.id, queryClient, transitionPhase]);
   useEffect(() => {
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible" && status && ACTIVE.has(status)) {
@@ -97,6 +136,35 @@ export default function RunDetail() {
         }
       />
       <div aria-live="polite">
+        {transitionPhase === "celebrating" ? (
+          <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#BBF7D0] bg-[#ECFDF5] py-10 text-center transition-opacity duration-300">
+            <CircleCheck className="size-10 text-[#16A34A]" aria-hidden="true" />
+            <p className="mt-3 text-lg font-semibold text-[#0B1B45]">Your business analysis is complete.</p>
+          </div>
+        ) : null}
+
+        {finished && transitionPhase !== "celebrating" && viability.data ? (
+          <div className="mb-6">
+            <ViabilityDashboard
+              businessId={business.id}
+              businessName={business.name}
+              timezone={business.timezone}
+              assessment={viability.data}
+              history={viabilityHistory.data}
+              animateScore={transitionPhase === "revealed" || !wasActiveRef.current}
+            />
+          </div>
+        ) : finished && transitionPhase !== "celebrating" && viability.isError ? (
+          <Callout tone="warning" title="Viability score calculation could not be loaded">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm">Your report and agent outputs are saved. Retry calculating the score without rerunning AI agents.</span>
+              <Button size="sm" variant="outline" onClick={() => retryViability.mutate()} disabled={retryViability.isPending}>
+                <RefreshCw className="size-3.5" aria-hidden="true" /> Retry score calculation
+              </Button>
+            </div>
+          </Callout>
+        ) : null}
+
         {ACTIVE.has(data.status) ? (
           <Callout tone="info" title="Analysis in progress" icon={LoaderCircle}>
             Module states below update automatically every three seconds while this tab is active.

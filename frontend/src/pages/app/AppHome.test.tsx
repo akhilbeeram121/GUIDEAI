@@ -35,9 +35,11 @@ describe("AppHome", () => {
     expect(screen.getByRole("link", { name: /Sweet Crust Bakery/ })).toHaveAttribute("href", "/app/b/bakery1");
   });
 
-  it("invites the owner to create the first workspace", async () => {
+  it("invites the owner to create the first workspace without duplicate CTA", async () => {
     mockApi([authenticated, { path: "/api/businesses/", body: envelope([]) }]);
     renderWithProviders(<AppHome />, { route: "/app", path: "/app", stubs });
-    expect(await screen.findByRole("heading", { name: "Create your first business workspace" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Create your first business" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Start business briefing/i })).toHaveAttribute("href", "/app/new");
+    expect(screen.queryByRole("link", { name: /New business/i })).not.toBeInTheDocument();
   });
 });

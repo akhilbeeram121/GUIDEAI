@@ -10,8 +10,6 @@ import sys
 import tomllib
 from pathlib import Path
 
-import dj_database_url
-
 from config.env import env_bool, env_float, env_int, env_list, env_str, load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -100,19 +98,19 @@ ASGI_APPLICATION = "config.asgi.application"
 
 _default_sqlite = BASE_DIR / env_str("GUIDAI_SQLITE_PATH", "db.sqlite3")
 DATABASES = {
-    "default": dj_database_url.parse(
-        env_str("DATABASE_URL", f"sqlite:///{_default_sqlite}"),
-        conn_max_age=env_int("DATABASE_CONN_MAX_AGE", 0),
-    )
-}
-if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
-    # WAL + IMMEDIATE transactions let the API server, worker and scheduler
-    # share one SQLite file during local development without lock errors.
-    DATABASES["default"]["OPTIONS"] = {
-        "timeout": 30,
-        "transaction_mode": "IMMEDIATE",
-        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": str(_default_sqlite),
+        "CONN_MAX_AGE": env_int("DATABASE_CONN_MAX_AGE", 0),
+        # WAL + IMMEDIATE transactions let the API server, worker and scheduler
+        # share one SQLite file during local development without lock errors.
+        "OPTIONS": {
+            "timeout": 30,
+            "transaction_mode": "IMMEDIATE",
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        },
     }
+}
 
 AUTH_USER_MODEL = "accounts.User"
 

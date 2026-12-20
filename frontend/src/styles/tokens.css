@@ -11,40 +11,54 @@
  * meets 4.5:1 on the tinted panels (#F6F4EF, #EEF3FB).
  */
 :root {
-  --brand-navy: #0a3d91;
+  --sidebar-bg: #102f73;
+  --sidebar-bottom: #0c2864;
+  --sidebar-text: #ffffff;
+  --sidebar-muted: #b7cbf2;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(255, 255, 255, 0.15);
+  --sidebar-border: rgba(255, 255, 255, 0.15);
+
+  --surface-soft: #f6f9ff;
+  --heading: #101828;
+  --body: #475467;
+  --muted-text: #667085;
+
+  --brand-navy: #091a36;
+  --brand-navy-secondary: #172f57;
   --brand-blue: #0078ff;
-  --brand-orange: #ff8a00;
-  --brand-orange-text: #a85400;
-  --brand-canvas: #faf9f6;
-  --brand-gray: #64748b;
+  --brand-orange: #ff7900;
+  --brand-orange-text: #c2410c;
+  --brand-canvas: #ffffff;
+  --brand-gray: #667085;
 
-  --background: #faf9f6;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #101828;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #101828;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0066d6;
-  --primary-hover: #0057b8;
+  --popover-foreground: #101828;
+  --primary: #155eef;
+  --primary-hover: #124bcc;
   --primary-foreground: #ffffff;
-  --secondary: #eef3fb;
-  --secondary-foreground: #0a3d91;
-  --muted: #f3f2ee;
-  --muted-foreground: #5f6b7d;
-  --accent: #ff8a00;
-  --accent-foreground: #1b1300;
-  --destructive: #c62828;
+  --secondary: #eef2f7;
+  --secondary-foreground: #091a36;
+  --muted: #f1f5f9;
+  --muted-foreground: #667085;
+  --accent: #ff7900;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
-  --border: #e5e3dc;
-  --input: #d9d6cc;
-  --ring: #0078ff;
-  --radius: 0.8rem;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --border: #e4e9f2;
+  --input: #cbd5e1;
+  --ring: #155eef;
+  --radius: 0.75rem;
 
-  --chart-1: #0078ff;
-  --chart-2: #0a3d91;
-  --chart-3: #ff8a00;
-  --chart-4: #15803d;
+  --chart-1: #091a36;
+  --chart-2: #ff6500;
+  --chart-3: #16a34a;
+  --chart-4: #64748b;
   --chart-5: #94a3b8;
 }

@@ -55,10 +55,11 @@ class WorkspaceListSerializer(serializers.ModelSerializer):
     short_id = serializers.CharField(read_only=True)
     completeness = serializers.SerializerMethodField()
     latest_revision = serializers.SerializerMethodField()
+    location = serializers.SerializerMethodField()
 
     class Meta:
         model = Workspace
-        fields = ["id", "short_id", "name", "currency", "locale", "timezone", "status", "onboarding_status", "created_at", "updated_at", "completeness", "latest_revision"]
+        fields = ["id", "short_id", "name", "currency", "locale", "timezone", "status", "onboarding_status", "created_at", "updated_at", "completeness", "latest_revision", "location"]
 
     def get_completeness(self, obj) -> float:
         return completeness(obj.profile.facts) if hasattr(obj, "profile") else 0.0
@@ -66,6 +67,11 @@ class WorkspaceListSerializer(serializers.ModelSerializer):
     def get_latest_revision(self, obj) -> int | None:
         version = obj.profile_versions.order_by("-revision").first()
         return version.revision if version else None
+
+    def get_location(self, obj) -> str:
+        from apps.businesses.dashboard import workspace_location_label
+
+        return workspace_location_label(obj)
 
 
 class WorkspaceDetailSerializer(WorkspaceListSerializer):

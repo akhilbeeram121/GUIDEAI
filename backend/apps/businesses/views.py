@@ -179,6 +179,9 @@ class OverviewView(WorkspaceScopedMixin, APIView):
             risks.extend({"type": "warning", "text": w} for w in report.warnings[:4])
         stale = bool(report and version and report.profile_version_id != version.id)
         sales = FinancialRecord.objects.filter(workspace=workspace, kind="sale", nature="actual").count()
+        from apps.businesses.dashboard import build_dashboard_context
+
+        dashboard = build_dashboard_context(request, workspace, version, approved, counts)
         return envelope(
             {
                 "workspace": WorkspaceListSerializer(workspace).data,
@@ -191,5 +194,6 @@ class OverviewView(WorkspaceScopedMixin, APIView):
                 "tasks": counts,
                 "roadmap": {"version": approved.version, "day": day, "start_date": approved.start_date} if approved else None,
                 "records": {"sales_recorded": sales},
+                **dashboard,
             }
         )

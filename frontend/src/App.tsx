@@ -8,6 +8,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { TooltipProvider } from "@/components/ui/misc";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { VoiceModeProvider } from "@/hooks/useVoiceMode";
+import { LocaleProvider } from "@/lib/i18n";
 import { createQueryClient } from "@/lib/queryClient";
 import { Landing } from "@/pages/Landing";
 import { LoginPage, RegisterPage } from "@/pages/auth/AuthPages";
@@ -151,14 +152,16 @@ export function App() {
   const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <VoiceModeProvider>
-          <TooltipProvider>
-            <RouterProvider router={router} />
-            <Toaster position="top-right" richColors closeButton toastOptions={{ className: "font-sans" }} />
-          </TooltipProvider>
-        </VoiceModeProvider>
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <VoiceModeProvider>
+            <TooltipProvider>
+              <RouterProvider router={router} />
+              <Toaster position="top-right" richColors closeButton toastOptions={{ className: "font-sans" }} />
+            </TooltipProvider>
+          </VoiceModeProvider>
+        </AuthProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

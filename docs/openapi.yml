@@ -10339,6 +10339,9 @@ components:
           type: integer
           nullable: true
           readOnly: true
+        location:
+          type: string
+          readOnly: true
         profile:
           type: object
           additionalProperties: {}
@@ -10348,6 +10351,7 @@ components:
       - created_at
       - id
       - latest_revision
+      - location
       - name
       - profile
       - short_id
@@ -10394,11 +10398,15 @@ components:
           type: integer
           nullable: true
           readOnly: true
+        location:
+          type: string
+          readOnly: true
       required:
       - completeness
       - created_at
       - id
       - latest_revision
+      - location
       - name
       - short_id
       - updated_at

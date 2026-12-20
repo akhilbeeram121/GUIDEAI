@@ -41,11 +41,13 @@ class Command(BaseCommand):
         signal.signal(signal.SIGINT, _stop)
         signal.signal(signal.SIGTERM, _stop)
         while running:
+            close_old_connections()
             try:
                 processed = process_available(worker_id, limit=20)
             except Exception as exc:  # noqa: BLE001 - keep the worker alive on transient DB errors
                 self.stderr.write(f"Worker loop error: {exc}")
                 processed = 0
+            finally:
                 close_old_connections()
             if not processed:
                 time.sleep(poll)

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleAlert, FileText, Map, Sparkles, TriangleAlert } from "lucide-react";
 import { Link } from "react-router";
 
 import { AiAssistantInput } from "@/components/dashboard/AiAssistantInput";
@@ -8,8 +8,10 @@ import { FinancialOverviewCard } from "@/components/dashboard/FinancialOverviewC
 import { QuickAccessModules } from "@/components/dashboard/QuickAccessModules";
 import { UpcomingTasksCard } from "@/components/dashboard/UpcomingTasksCard";
 import type { OverviewData } from "@/components/dashboard/types";
-import { ErrorState, LoadingBlock } from "@/components/common/States";
+import { Callout, ErrorState, LoadingBlock } from "@/components/common/States";
+import { ReportStatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { keys } from "@/hooks/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
@@ -38,6 +40,27 @@ export default function Overview() {
   const totalFields = data.onboarding?.total_fields ?? 0;
   const isNewUser = onboardingStatus === "not_started" && completedFields === 0;
   const isProfileIncomplete = onboardingStatus !== "confirmed";
+  const profile = data.profile_version?.data;
+  const activity = profile?.classification?.activity;
+  const location = profile?.location;
+  const base = `/app/b/${business.id}`;
+  const STAGE_LABELS: Record<string, string> = {
+    idea: "Idea",
+    pre_launch: "Pre-launch",
+    new: "New",
+    existing: "Existing",
+    expanding: "Expanding",
+  };
+  const contextLine = profile
+    ? [
+        activity?.detail ?? activity?.primary,
+        [location?.city, location?.state].filter(Boolean).join(", "),
+        STAGE_LABELS[profile.stage],
+        data.profile_version?.revision ? `Profile v${data.profile_version.revision}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -48,7 +71,7 @@ export default function Overview() {
             {isNewUser ? t("welcome.newUser") : t("welcome.returning", { name: firstName })}
           </h1>
           <p className="mt-1 text-[15px] text-[#64748B] sm:text-base">
-            {isNewUser ? t("welcome.newUserSub") : t("welcome.returningSub")}
+            {isNewUser ? t("welcome.newUserSub") : contextLine || t("welcome.returningSub")}
           </p>
         </div>
 
@@ -73,7 +96,22 @@ export default function Overview() {
         ) : null}
       </section>
 
-      {/* 2. AI Business Assistant Input */}
+      {/* 2. Unconfirmed Profile Notice (from classic Overview) */}
+      {isProfileIncomplete && !isNewUser ? (
+        <Callout tone="warning" title="Your business profile is not confirmed yet">
+          <p className="text-sm">Analysis uses a confirmed profile version so that recommendations stay traceable.</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link to={`${base}/onboarding`}>Continue briefing</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to={`${base}/profile`}>Review profile</Link>
+            </Button>
+          </div>
+        </Callout>
+      ) : null}
+
+      {/* 3. AI Business Assistant Input */}
       <AiAssistantInput
         businessId={business.id}
         onboardingStatus={onboardingStatus}
@@ -106,6 +144,99 @@ export default function Overview() {
           />
         </div>
       </div>
+
+      {/* 5. Key Insights, Risks & Latest Report / Roadmap Snapshot */}
+      {(data.insights?.length > 0 || data.risks?.length > 0 || data.latest_report || data.roadmap) ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+          {data.insights?.length > 0 ? (
+            <Card className="rounded-[14px] border-[#E4E9F2] bg-white">
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#101828]">
+                  <Sparkles className="size-4 text-[#155EEF]" aria-hidden="true" />
+                  Key Insights
+                </CardTitle>
+                <Link to={`${base}/market`} className="text-xs font-medium text-[#155EEF] hover:underline">
+                  View market
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {data.insights.slice(0, 4).map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 rounded-lg border border-[#E4E9F2] bg-[#F6F9FF] px-3 py-2.5 text-sm text-[#475467]">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-[#155EEF]" aria-hidden="true" />
+                    <div className="min-w-0">
+                      {item.label ? <span className="mr-1.5 font-semibold text-[#101828]">{item.label}:</span> : null}
+                      <span>{item.text}</span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {data.risks?.length > 0 ? (
+            <Card className="rounded-[14px] border-[#E4E9F2] bg-white">
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#101828]">
+                  <TriangleAlert className="size-4 text-[#F59E0B]" aria-hidden="true" />
+                  Risks & Compliance Alerts
+                </CardTitle>
+                <Link to={`${base}/requirements`} className="text-xs font-medium text-[#155EEF] hover:underline">
+                  View requirements
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {data.risks.slice(0, 4).map((risk, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-sm text-[#78350F]">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[#D97706]" aria-hidden="true" />
+                    <span>{risk.text}</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {(data.latest_report || data.roadmap) ? (
+            <Card className="rounded-[14px] border-[#E4E9F2] bg-white lg:col-span-2">
+              <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
+                {data.latest_report ? (
+                  <div className="flex items-center gap-3">
+                    <div className="grid size-9 place-items-center rounded-lg bg-[#EDF5FF] text-[#155EEF]">
+                      <FileText className="size-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-[#101828]">
+                          Latest Report v{data.latest_report.version}
+                        </span>
+                        <ReportStatusBadge status={data.latest_report.status} />
+                      </div>
+                      <Link to={`${base}/reports/${data.latest_report.id}`} className="text-xs font-medium text-[#155EEF] hover:underline">
+                        Open full report →
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
+
+                {data.roadmap ? (
+                  <div className="flex items-center gap-3">
+                    <div className="grid size-9 place-items-center rounded-lg bg-[#EDF5FF] text-[#155EEF]">
+                      <Map className="size-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#101828]">
+                        Roadmap v{data.roadmap.version} · Day {data.roadmap.day}
+                      </div>
+                      <Link to={`${base}/roadmap`} className="text-xs font-medium text-[#155EEF] hover:underline">
+                        Open execution roadmap →
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

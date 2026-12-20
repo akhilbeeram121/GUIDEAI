@@ -47,4 +47,6 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+export * from "./locale";
+
 export default i18n;

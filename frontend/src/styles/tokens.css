@@ -11,36 +11,49 @@
  * meets 4.5:1 on the tinted panels (#F6F4EF, #EEF3FB).
  */
 :root {
+  --sidebar-bg: #102f73;
+  --sidebar-bottom: #0c2864;
+  --sidebar-text: #ffffff;
+  --sidebar-muted: #b7cbf2;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(255, 255, 255, 0.15);
+  --sidebar-border: rgba(255, 255, 255, 0.15);
+
+  --surface-soft: #f6f9ff;
+  --heading: #101828;
+  --body: #475467;
+  --muted-text: #667085;
+
   --brand-navy: #091a36;
   --brand-navy-secondary: #172f57;
   --brand-blue: #0078ff;
-  --brand-orange: #ff6500;
+  --brand-orange: #ff7900;
   --brand-orange-text: #c2410c;
-  --brand-canvas: #f5f7fa;
-  --brand-gray: #64748b;
+  --brand-canvas: #ffffff;
+  --brand-gray: #667085;
 
-  --background: #f5f7fa;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #101828;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #101828;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #091a36;
-  --primary-hover: #172f57;
+  --popover-foreground: #101828;
+  --primary: #155eef;
+  --primary-hover: #124bcc;
   --primary-foreground: #ffffff;
   --secondary: #eef2f7;
   --secondary-foreground: #091a36;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #ff6500;
+  --muted-foreground: #667085;
+  --accent: #ff7900;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #16a34a;
-  --warning: #d97706;
-  --border: #e2e8f0;
+  --warning: #f59e0b;
+  --border: #e4e9f2;
   --input: #cbd5e1;
-  --ring: #091a36;
+  --ring: #155eef;
   --radius: 0.75rem;
 
   --chart-1: #091a36;

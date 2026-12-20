@@ -57,6 +57,14 @@ export const TOP_NAVIGATION_ITEMS: NavigationItem[] = [
     section: "top",
     roles: ["owner", "mentor"],
   },
+  {
+    id: "mentor-access",
+    label: "Mentor access",
+    icon: ShieldCheck,
+    to: "mentor-access",
+    section: "top",
+    roles: ["owner"],
+  },
 ];
 
 export const NAVIGATION_SECTIONS: NavigationSection[] = [

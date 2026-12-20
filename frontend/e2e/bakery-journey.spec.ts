@@ -232,8 +232,8 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
     await page.goto(reportUrl);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.goto(base);
-    await expect(page.getByRole("heading", { level: 1, name: "Sweet Crust Bakery" })).toBeVisible();
-    await expect(page.getByText(/bakery · Vijayawada, Andhra Pradesh · .* · profile v1/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Sweet Crust Bakery/ })).toBeVisible();
+    await expect(page.getByText(/bakery · Vijayawada, Andhra Pradesh · .* · Profile v1/)).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Loading" })).toHaveCount(0);
     await capture(page, "11-overview");
   });

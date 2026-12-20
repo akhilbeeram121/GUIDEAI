@@ -55,7 +55,7 @@ export function BusinessSwitcher({ businessId, collapsed = false, onNavigate }: 
         )}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-white/15 text-xs font-semibold text-white">
+          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md bg-white/15 text-xs font-semibold text-white">
             {current ? initial : <Building2 className="size-3.5" aria-hidden="true" />}
           </span>
           {!collapsed ? <span className="truncate text-[14px] font-medium text-white">{displayTitle}</span> : null}

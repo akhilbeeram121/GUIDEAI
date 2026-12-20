@@ -40,6 +40,7 @@ class WorkspaceUpdateSerializer(serializers.Serializer):
     name = serializers.CharField(min_length=2, max_length=120, required=False)
     currency = serializers.ChoiceField(choices=SUPPORTED_CURRENCIES, required=False)
     timezone = serializers.CharField(max_length=64, required=False)
+    locale = serializers.CharField(max_length=16, required=False)
     status = serializers.ChoiceField(choices=Workspace.Status.choices, required=False)
     facts = serializers.DictField(child=serializers.JSONField(allow_null=True), required=False)
     unknown = serializers.ListField(child=serializers.CharField(max_length=60), required=False)

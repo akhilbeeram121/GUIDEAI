@@ -2,6 +2,9 @@ import { Bell, Building2, Calculator, ChartLine, ChevronDown, Compass, FileText,
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
 
+import { LanguageSelector } from "@/components/accessibility/LanguageSelector";
+import { VoiceModeToggle } from "@/components/accessibility/VoiceModeToggle";
+import { VoiceStatusIndicator } from "@/components/accessibility/VoiceStatusIndicator";
 import { Logo } from "@/components/common/Logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -237,6 +240,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Menu />
           </Button>
           <div className="flex-1" />
+          <VoiceStatusIndicator compact />
+          <VoiceModeToggle />
+          <LanguageSelector businessId={businessId} />
           <NotificationBell />
           <UserMenu />
         </header>

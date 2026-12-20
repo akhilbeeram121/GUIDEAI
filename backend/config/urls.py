@@ -26,6 +26,7 @@ api_patterns = [
     path("", include("apps.notifications.urls")),
     path("", include("apps.integrations.urls")),
     path("", include("apps.analytics.urls")),
+    path("", include("apps.accessibility.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),

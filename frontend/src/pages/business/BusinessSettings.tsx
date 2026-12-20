@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { LanguageSelector } from "@/components/accessibility/LanguageSelector";
+import { VoiceModeToggle } from "@/components/accessibility/VoiceModeToggle";
+import { VoiceStatusIndicator } from "@/components/accessibility/VoiceStatusIndicator";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { Badge } from "@/components/ui/badge";
@@ -118,6 +121,18 @@ export default function BusinessSettings() {
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Language & Voice Assist</CardTitle>
+          <CardDescription>Choose your preferred language for this workspace. Changing the display language does not alter your saved business numbers or facts.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-4">
+          <LanguageSelector businessId={business.id} />
+          <VoiceModeToggle />
+          <VoiceStatusIndicator />
         </CardContent>
       </Card>
 

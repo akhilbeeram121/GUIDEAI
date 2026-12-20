@@ -72,7 +72,7 @@ class WorkspaceDetailView(WorkspaceScopedMixin, APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         changed = []
-        for field in ("name", "currency", "timezone", "status"):
+        for field in ("name", "currency", "timezone", "locale", "status"):
             if field in data:
                 setattr(workspace, field, data[field])
                 changed.append(field)

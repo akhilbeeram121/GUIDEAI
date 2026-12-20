@@ -14,6 +14,13 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accessibility.language import (
+    DetectedLanguage,
+    detect_message_language,
+    has_script,
+    language_name,
+    multilingual_system_instruction,
+)
 from apps.agents.intents import classify_intent
 from apps.agents.models import AgentExecution, ExecutionStatus
 from apps.agents.orchestrator import run_quick_finance
@@ -74,12 +81,43 @@ class FollowupService:
     @transaction.atomic
     def respond(self, text: str) -> dict[str, Any]:
         text = (text or "").strip()
-        user_message = Message.objects.create(conversation=self.conversation, role=Message.Role.USER, content=text[:4000])
+        prev_lang = self.conversation.context.get("last_language")
+        detected = detect_message_language(
+            text,
+            fallback_locale=self.workspace.locale or "en-IN",
+            previous_locale=prev_lang,
+        )
+        self._detected_language: DetectedLanguage = detected
+        self.conversation.context = {**self.conversation.context, "last_language": detected.locale}
+        user_message = Message.objects.create(
+            conversation=self.conversation,
+            role=Message.Role.USER,
+            content=text[:4000],
+            metadata={
+                "detected_language": detected.locale,
+                "script": detected.script,
+                "romanized": detected.romanized,
+                "mixed": detected.mixed,
+                "explicit_override": detected.explicit_override,
+            },
+        )
         if not self.conversation.title:
             self.conversation.title = text[:80]
         intent = classify_intent(text)
         handler = getattr(self, f"_handle_{intent['primary']}")
         content, metadata = handler(text, intent)
+        response_lang = metadata.get("response_language") or "en-IN"
+        # For deterministic handlers when the user wrote in Telugu/Hindi, express the verified
+        # response directly in the user's native language via the existing LLM (no IndicTrans2).
+        if not detected.locale.startswith("en") and (detected.romanized or not has_script(content, detected.locale)):
+            native_content, native_ok = self._render_in_language(content, detected)
+            if native_ok:
+                content = native_content
+                response_lang = detected.locale
+                metadata["native_rendered"] = True
+                metadata["romanized"] = detected.romanized
+        metadata["detected_language"] = detected.locale
+        metadata["response_language"] = response_lang
         metadata.setdefault("routing", _routing(intent, metadata.pop("executed_modules", [])))
         reply = Message.objects.create(conversation=self.conversation, role=Message.Role.ASSISTANT, content=content, metadata=metadata)
         self.conversation.save(update_fields=["title", "context", "updated_at"])
@@ -87,6 +125,46 @@ class FollowupService:
         from apps.conversations.serializers import MessageSerializer
 
         return {"user_message": MessageSerializer(user_message).data, "assistant_message": MessageSerializer(reply).data}
+
+    def _render_in_language(self, verified_text: str, detected: DetectedLanguage) -> tuple[str, bool]:
+        """Express a verified deterministic response directly in Telugu/Hindi via the LLM."""
+        llm = get_llm_provider()
+        if not llm.is_available():
+            return verified_text, False
+        from pydantic import BaseModel, Field
+
+        class _LocalizedReply(BaseModel):
+            answer: str = Field(min_length=1, max_length=4000)
+
+        from apps.agents.orchestrator import make_call_context
+
+        base_call = make_call_context(self.user)
+        call = CallContext(budget=CallBudget(2), timeout=base_call.timeout, retries=1, quota=base_call.quota)
+        lang_label = language_name(detected.locale)
+        try:
+            result = llm.complete_json(
+                system=(
+                    f"{multilingual_system_instruction(detected)}\n"
+                    f"Rewrite ONLY the verified answer below into natural, clear {lang_label}. "
+                    "Do not add new facts, numbers, recommendations, or drop any warnings/numbers/URLs."
+                ),
+                user=verified_text,
+                schema=_LocalizedReply,
+                schema_name="LocalizedReply",
+                ctx=call,
+            )
+            out = result.data.answer.strip()
+            script_ok = bool(out) if detected.romanized else has_script(out, detected.locale)
+            if script_ok:
+                from apps.conversations.onboarding import _save_usage
+
+                _save_usage(call, self.user, self.workspace)
+                return out, True
+        except ProviderError as exc:
+            import logging
+
+            logging.getLogger(__name__).warning("Followup native rendering failed: %s", exc)
+        return verified_text, False
 
     # --- handlers ------------------------------------------------------------------------
 
@@ -324,42 +402,119 @@ class FollowupService:
         }
 
     def _handle_general(self, text: str, intent: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        import time
+
         version = latest_version(self.workspace)
         llm = get_llm_provider()
         context_items = self._context_items(version)
-        if llm.is_available() and context_items:
+        detected = getattr(self, "_detected_language", DetectedLanguage(locale="en-IN", script="latin"))
+
+        if llm.is_available():
             from apps.agents.orchestrator import make_call_context
 
             base_call = make_call_context(self.user)
-            call = CallContext(budget=CallBudget(2), timeout=base_call.timeout, retries=base_call.retries, quota=base_call.quota)
+            call = CallContext(budget=CallBudget(2), timeout=base_call.timeout, retries=1, quota=base_call.quota)
+            history = [
+                {"role": m.role, "content": m.content[:600]}
+                for m in self.conversation.messages.order_by("-created_at")[1:13]
+            ][::-1]
+            # Include workspace name & draft profile facts even when profile isn't confirmed yet.
+            draft_facts = {}
+            if hasattr(self.workspace, "profile") and self.workspace.profile.facts:
+                draft_facts = {
+                    k: v.get("value")
+                    for k, v in self.workspace.profile.facts.items()
+                    if isinstance(v, dict) and v.get("value") is not None
+                }
+            sys_prompt = (
+                "You are GuidAI, an intelligent multilingual business guidance assistant.\n"
+                "Understand the user's actual question before responding.\n"
+                "Answer naturally in the same language and style as the user.\n"
+                "Use simple, accessible language and appropriate business terminology.\n"
+                "Remember previous messages in the conversation and respond consistently.\n"
+                "Never repeat a predefined introduction unless it is directly relevant.\n"
+                "Never invent market data, financial figures, competitors, legal requirements, or sources.\n"
+                "If the business profile is incomplete, ask ONLY for information genuinely needed to answer the current question — "
+                "do NOT repeatedly remind the user that their profile is unconfirmed.\n"
+                "Generate meaningful, context-aware responses rather than translating static templates.\n\n"
+                + multilingual_system_instruction(detected)
+            )
+            payload = {
+                "question": text,
+                "workspace": {"name": self.workspace.name, "currency": self.workspace.currency},
+                "conversation_history": history,
+                "draft_profile_facts": draft_facts,
+                "saved_context": context_items,
+                "output_schema": FollowupAnswerOutput.model_json_schema(),
+            }
+            t0 = time.perf_counter()
             try:
                 result = llm.complete_json(
-                    system=system_prompt("followup.answer"),
-                    user=json.dumps({"question": text, "context": context_items, "output_schema": FollowupAnswerOutput.model_json_schema()}, ensure_ascii=False, default=str),
+                    system=sys_prompt,
+                    user=json.dumps(payload, ensure_ascii=False, default=str),
                     schema=FollowupAnswerOutput,
                     schema_name="followup_answer",
                     ctx=call,
                 )
+                latency_ms = int((time.perf_counter() - t0) * 1000)
                 allowed = {item["id"] for item in context_items}
-                citations = [{"type": "context", "id": c, "label": next(i["label"] for i in context_items if i["id"] == c)} for c in result.data.citations if c in allowed]
-                answer = result.data.answer + (f" {result.data.follow_up_question}" if result.data.follow_up_question else "")
+                citations = [
+                    {"type": "context", "id": c, "label": next(i["label"] for i in context_items if i["id"] == c)}
+                    for c in result.data.citations
+                    if c in allowed
+                ]
+                answer = result.data.answer.strip()
+                if result.data.follow_up_question:
+                    fq = result.data.follow_up_question.strip()
+                    if fq and fq not in answer:
+                        answer = f"{answer} {fq}"
                 from apps.conversations.onboarding import _save_usage
 
                 _save_usage(call, self.user, self.workspace)
-                return answer, {"citations": citations, "llm": {"provider": result.provider, "model": result.model}}
+                actual_lang = (
+                    detected.locale
+                    if (detected.romanized or has_script(answer, detected.locale))
+                    else "en-IN"
+                )
+                return answer, {
+                    "citations": citations,
+                    "response_language": actual_lang,
+                    "native_rendered": True,
+                    "romanized": detected.romanized,
+                    "used_saved_data": bool(citations),
+                    "fallback": False,
+                    "latency_ms": latency_ms,
+                    "llm": {"provider": result.provider, "model": result.model},
+                }
             except ProviderError as exc:
-                fallback_note = f" (AI answer unavailable: {exc.code})"
-            else:  # pragma: no cover
-                fallback_note = ""
-        else:
-            fallback_note = ""
-        summary = self._summary(version)
-        content = (
-            f"{summary} I can help with this business's plan and tasks (“What should I do this week?”), costs and break-even "
-            "(“Can I profit at ₹40 per loaf with ₹20 cost?”), licences (“Which licences may apply?”), market and competitor findings, "
-            f"and recording results.{fallback_note}"
+                import logging
+
+                logging.getLogger(__name__).warning("General chat LLM error: %s", exc)
+                return (
+                    "Sorry, the AI assistant is temporarily unavailable right now. Please try again in a moment.",
+                    {
+                        "citations": [],
+                        "response_language": "en-IN",
+                        "native_rendered": False,
+                        "used_saved_data": False,
+                        "fallback": True,
+                        "error_code": exc.code,
+                        "llm": {"provider": llm.name, "available": False, "error": exc.code},
+                    },
+                )
+
+        # Honest error when no LLM is configured (no fake static profile lecture).
+        return (
+            "The AI assistant is currently unavailable because no language model is configured. Please check your provider settings.",
+            {
+                "citations": [],
+                "response_language": "en-IN",
+                "native_rendered": False,
+                "used_saved_data": False,
+                "fallback": True,
+                "llm": llm.status(),
+            },
         )
-        return content, {"citations": [], "llm": llm.status() if not llm.is_available() else None}
 
     # --- context helpers ---------------------------------------------------------------
 
@@ -376,19 +531,6 @@ class FollowupService:
         items = []
         if version:
             items.append({"id": f"profile:{version.revision}", "label": "Confirmed profile", "content": version.data})
-        assumptions = list(
-            FinancialAssumption.objects.filter(workspace=self.workspace).values(
-                "category", "label", "product", "amount", "unit", "source_type"
-            )
-        )
-        if assumptions:
-            items.append(
-                {
-                    "id": "financial_assumptions:current",
-                    "label": "Saved financial assumptions",
-                    "content": [{**a, "amount": str(a["amount"])} for a in assumptions],
-                }
-            )
         for module in (MARKET, COMPETITORS, FINANCE, REQUIREMENTS):
             saved = _latest_module_output(self.workspace, module)
             if saved:

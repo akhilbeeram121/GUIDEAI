@@ -1,10 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download, LoaderCircle } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Download, Languages, LoaderCircle, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation as useI18n } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
+import { AudioPlayer } from "@/components/accessibility/AudioPlayer";
+import { ReportSummaryCard } from "@/components/accessibility/ReportSummaryCard";
 import { EvidenceList, DemoBadge } from "@/components/common/Evidence";
+import { useSpeechGeneration } from "@/hooks/useSpeechGeneration";
+import { useTranslation, type TranslatedReportResult } from "@/hooks/useTranslation";
+import { useVoiceMode } from "@/hooks/useVoiceMode";
 import { ReportStatusBadge, StatusBadge } from "@/components/common/StatusBadge";
 import { Callout, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { CompetitorSection } from "@/components/sections/CompetitorSection";
@@ -24,17 +30,59 @@ import NotFound from "@/pages/NotFound";
 import { ApiError } from "@/lib/api";
 import { useBusinessContext } from "./BusinessLayout";
 
+const NARRATION_SECTIONS = ["summary", "market", "competitors", "financials", "requirements", "risks", "roadmap"] as const;
+
 export default function ReportDetail() {
   const { business } = useBusinessContext();
   const { reportId } = useParams();
+  const { t } = useI18n();
+  const { locale, selectedVoice, voiceMode } = useVoiceMode();
+  const speech = useSpeechGeneration();
+  const translator = useTranslation();
   const [downloading, setDownloading] = useState(false);
+  const [translated, setTranslated] = useState<TranslatedReportResult | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const report = useQuery({ queryKey: keys.report(reportId!), queryFn: () => api<Report>(`/reports/${reportId}/`) });
+
+  // Cancel playback & auto-translate whenever the selected language changes.
+  useEffect(() => {
+    speech.stop();
+    setShowOriginal(false);
+    if (locale.toLowerCase().startsWith("en")) {
+      setTranslated(null);
+      translator.clearError();
+      return;
+    }
+    if (!reportId || !report.data) return;
+    let cancelled = false;
+    void translator.translateReport(reportId, locale).then((res) => {
+      if (!cancelled && res) setTranslated(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, reportId, report.data?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (report.isLoading) return <LoadingBlock label="Loading report" />;
   if (report.error instanceof ApiError && report.error.status === 404) return <NotFound />;
   if (report.error || !report.data) return <ErrorState error={report.error} onRetry={() => report.refetch()} />;
   const data = report.data;
-  const s = data.sections ?? {};
+  const activeTranslated = !showOriginal && translated && translated.language === locale ? translated : null;
+  const displayTitle = activeTranslated?.title ?? data.title;
+  const s: any = activeTranslated?.sections ?? data.sections ?? {};
   const evidence = evidenceIndex(data);
+  const listenSection = (index: number) => {
+    const bounded = Math.max(0, Math.min(NARRATION_SECTIONS.length - 1, index));
+    setActiveSectionIndex(bounded);
+    const key = NARRATION_SECTIONS[bounded];
+    void speech.narrateReport(data.id, {
+      section: key,
+      language: locale,
+      voice: selectedVoice,
+      label: t(`report.sections.${key}`),
+    });
+  };
   return (
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm">
@@ -44,12 +92,41 @@ export default function ReportDetail() {
       </Button>
       <PageHeader
         eyebrow={`Report · profile v${data.profile_revision}`}
-        title={data.title}
+        title={displayTitle}
         description={`Saved ${dateTime(data.created_at, business.timezone)}. This snapshot never changes; later analysis creates new versions.`}
         actions={
           <>
             <ReportStatusBadge status={data.status} />
             {data.is_demo ? <DemoBadge /> : null}
+            <Button
+              variant="outline"
+              onClick={() => listenSection(0)}
+              className="gap-1.5"
+            >
+              <Volume2 className="size-4" /> {t("report.listenToSummary")}
+            </Button>
+            {!locale.startsWith("en") ? (
+              activeTranslated ? (
+                <Button variant="outline" onClick={() => setShowOriginal(true)} className="gap-1.5">
+                  <Languages className="size-4" /> {t("report.showOriginal")}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  disabled={translator.loading}
+                  onClick={async () => {
+                    setShowOriginal(false);
+                    const res = await translator.translateReport(data.id, locale);
+                    if (res) setTranslated(res);
+                    else if (translator.error) toast.error(translator.error);
+                  }}
+                  className="gap-1.5"
+                >
+                  {translator.loading ? <LoaderCircle className="size-4 animate-spin" /> : <Languages className="size-4" />}
+                  {translator.loading ? t("report.translatingReport") : t("report.translateReport")}
+                </Button>
+              )
+            ) : null}
             <Button
               variant="outline"
               disabled={downloading}
@@ -69,7 +146,46 @@ export default function ReportDetail() {
           </>
         }
       />
+      {translated ? (
+        <Callout tone="info" title={t("report.translateReport")}>
+          {t("report.translationNote")}
+        </Callout>
+      ) : null}
+      {translator.error ? <Callout tone="warning" title="Translation unavailable">{translator.error}</Callout> : null}
+      <Card className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm font-semibold text-navy">{t("report.listenToReport")}:</span>
+          {NARRATION_SECTIONS.map((key, idx) => (
+            <Button
+              key={key}
+              type="button"
+              size={voiceMode ? "default" : "sm"}
+              variant={activeSectionIndex === idx && speech.state === "playing" ? "default" : "outline"}
+              onClick={() => listenSection(idx)}
+              className="gap-1"
+            >
+              <Volume2 className="size-3.5" aria-hidden="true" />
+              {t(`report.sections.${key}`)}
+            </Button>
+          ))}
+        </div>
+        <AudioPlayer
+          state={speech.state}
+          label={speech.currentLabel}
+          error={speech.error}
+          speed={speech.speed}
+          onPause={speech.pause}
+          onResume={speech.resume}
+          onStop={speech.stop}
+          onReplay={speech.replay}
+          onSpeedChange={speech.setSpeed}
+          onPrevSection={() => listenSection(activeSectionIndex - 1)}
+          onNextSection={() => listenSection(activeSectionIndex + 1)}
+          large={voiceMode}
+        />
+      </Card>
       {data.stale ? <Callout tone="warning" title="Profile changed after this report">The results may be out of date. Run a new analysis to create an updated version; this one is kept for reference.</Callout> : null}
+      <ReportSummaryCard reportId={data.id} businessId={business.id} />
       <Card className="p-4">
         <p className="mb-2 text-sm font-semibold text-navy">Module status</p>
         <ul className="flex flex-wrap gap-3 text-sm">

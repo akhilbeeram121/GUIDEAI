@@ -96,6 +96,41 @@ export default function Overview() {
         ) : null}
       </section>
 
+      {/* 1b. Continue where you left off */}
+      {isProfileIncomplete && !isNewUser && totalFields > 0 ? (
+        <Card className="rounded-[12px] border-[#C8DCFF] bg-[#F6F9FF] px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-[#101828]">Continue where you left off — Complete your business profile</p>
+              <p className="text-xs text-[#667085]">{completedFields} of {totalFields} required details completed.</p>
+            </div>
+            <Button asChild size="sm" className="bg-[#155EEF] text-white hover:bg-[#124BCC]">
+              <Link to={`${base}/onboarding`}>
+                Continue setup <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </Card>
+      ) : data.latest_run && ["queued", "running"].includes(data.latest_run.status) ? (
+        <Card className="rounded-[12px] border-[#C8DCFF] bg-[#F6F9FF] px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-[#101828]">Continue where you left off — Your business analysis is in progress</p>
+              <p className="text-xs text-[#667085]">
+                {data.analysis_progress
+                  ? `${data.analysis_progress.completed_count} of ${data.analysis_progress.total_count} modules completed.`
+                  : "Analysis running in background."}
+              </p>
+            </div>
+            <Button asChild size="sm" className="bg-[#155EEF] text-white hover:bg-[#124BCC]">
+              <Link to={`${base}/analysis/${data.latest_run.id}`}>
+                View progress <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </Card>
+      ) : null}
+
       {/* 2. Unconfirmed Profile Notice (from classic Overview) */}
       {isProfileIncomplete && !isNewUser ? (
         <Callout tone="warning" title="Your business profile is not confirmed yet">

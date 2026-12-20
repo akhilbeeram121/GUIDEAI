@@ -43,7 +43,11 @@ export function useBusinesses() {
 }
 
 export function useBusiness(id: string) {
-  return useQuery({ queryKey: keys.business(id), queryFn: () => api<WorkspaceDetail>(`/businesses/${id}/`) });
+  return useQuery({
+    queryKey: keys.business(id),
+    queryFn: () => api<WorkspaceDetail>(`/businesses/${id}/`),
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useProfileSchema() {

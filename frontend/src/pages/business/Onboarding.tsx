@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bot, CircleCheck, CircleDashed, CircleDot, CircleHelp, LoaderCircle, Send, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { LocalizedText } from "@/components/accessibility/LocalizedText";
@@ -81,7 +81,31 @@ export default function Onboarding() {
   const [multi, setMulti] = useState<string[]>([]);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const navigate = useNavigate();
+  const autoNavigatedRef = useRef(false);
+  const wasIncompleteRef = useRef(false);
   const state = useQuery({ queryKey: keys.onboarding(business.id), queryFn: () => api<OnboardingState>(`/businesses/${business.id}/onboarding/`) });
+
+  useEffect(() => {
+    if (state.data && state.data.next_question) {
+      wasIncompleteRef.current = true;
+    }
+  }, [state.data]);
+
+  useEffect(() => {
+    if (
+      state.data &&
+      !state.data.next_question &&
+      wasIncompleteRef.current &&
+      !autoNavigatedRef.current
+    ) {
+      autoNavigatedRef.current = true;
+      const timer = window.setTimeout(() => {
+        navigate(`/app/b/${business.id}/profile`);
+      }, 900);
+      return () => window.clearTimeout(timer);
+    }
+  }, [state.data, business.id, navigate]);
 
   const send = useMutation({
     mutationFn: (payload: { content?: string; answer?: { field?: string; value: any }; action?: "unknown" | "skip" | "back" }) =>
@@ -185,7 +209,7 @@ export default function Onboarding() {
             {complete ? (
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-center gap-2 text-sm font-medium text-success">
-                  <CircleCheck className="size-4" aria-hidden="true" /> Briefing complete — review and confirm your profile.
+                  <CircleCheck className="size-4" aria-hidden="true" /> Your business details are ready. Let&apos;s review your profile before starting the analysis.
                 </p>
                 <Button asChild variant="accent">
                   <Link to={`/app/b/${business.id}/profile`}>

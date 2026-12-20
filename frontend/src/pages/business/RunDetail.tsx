@@ -34,7 +34,11 @@ export default function RunDetail() {
   const run = useQuery({
     queryKey: keys.run(runId!),
     queryFn: () => api<AnalysisRun>(`/analysis-runs/${runId}/`),
-    refetchInterval: (query) => (query.state.data && ACTIVE.has(query.state.data.status) ? 2000 : false),
+    refetchInterval: (query) => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+      if (!query.state.data || !ACTIVE.has(query.state.data.status)) return false;
+      return Math.min(3000 * 2 ** Math.min(query.state.fetchFailureCount, 3), 30_000);
+    },
   });
   const assumptions = useQuery({
     queryKey: keys.assumptions(business.id),
@@ -53,6 +57,15 @@ export default function RunDetail() {
   useEffect(() => {
     if (status && !ACTIVE.has(status)) queryClient.invalidateQueries({ queryKey: ["business", business.id] });
   }, [status, business.id, queryClient]);
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible" && status && ACTIVE.has(status)) {
+        void run.refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [status, run]);
   if (run.isLoading) return <LoadingBlock label="Loading analysis run" />;
   if (run.error || !run.data) return <ErrorState error={run.error} onRetry={() => run.refetch()} />;
   const data = run.data;
@@ -86,7 +99,7 @@ export default function RunDetail() {
       <div aria-live="polite">
         {ACTIVE.has(data.status) ? (
           <Callout tone="info" title="Analysis in progress" icon={LoaderCircle}>
-            Module states below update automatically every two seconds.
+            Module states below update automatically every three seconds while this tab is active.
           </Callout>
         ) : data.summary?.message ? (
           <Callout tone={data.status === "completed" ? "info" : "warning"} title={data.status === "completed" ? "Analysis complete" : "Analysis finished with gaps"}>
@@ -146,6 +159,15 @@ export default function RunDetail() {
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
+                  {finished && (module.error_category === "MISSING_REQUIRED_INPUT" || (module.missing_inputs?.length ?? 0) > 0) ? (
+                    <Button asChild size="sm" variant="default" className="bg-[#155EEF] text-white hover:bg-[#124BCC]">
+                      <Link
+                        to={`/app/b/${business.id}/profile?resumeRun=${data.id}&agent=${encodeURIComponent(module.agent_key)}&field=${encodeURIComponent(module.missing_inputs?.[0]?.field ?? "")}`}
+                      >
+                        Fix missing details
+                      </Link>
+                    </Button>
+                  ) : null}
                   {finished && ["failed", "partial", "needs_input"].includes(module.status) && module.agent_key !== "business_understanding" ? (
                     <Button size="sm" variant="outline" onClick={() => retry.mutate([module.agent_key])} disabled={retry.isPending}>
                       <RefreshCw /> Retry

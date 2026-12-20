@@ -106,6 +106,20 @@ def create_run(*, workspace, user, profile_version, goals: list[str], question: 
             if existing.payload_hash == payload_hash:
                 return existing, False
             raise Conflict("This Idempotency-Key was already used with a different request payload.")
+    if trigger == AnalysisRun.Trigger.USER:
+        active_duplicate = (
+            AnalysisRun.objects.filter(
+                workspace=workspace,
+                profile_version=profile_version,
+                payload_hash=payload_hash,
+                trigger=trigger,
+                status__in=[ExecutionStatus.QUEUED, ExecutionStatus.RUNNING],
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        if active_duplicate is not None:
+            return active_duplicate, False
     run = AnalysisRun.objects.create(
         workspace=workspace,
         profile_version=profile_version,

@@ -126,6 +126,19 @@ class ElevenLabsProvider:
                 detail=f"Cannot reach ElevenLabs API ({type(exc).__name__}).",
             )
         if response.status_code in (401, 403):
+            if response.status_code == 401 and "json" in (response.headers.get("content-type") or ""):
+                try:
+                    detail = response.json().get("detail") or {}
+                    if isinstance(detail, dict) and detail.get("status") == "missing_permissions":
+                        return ProviderHealth(
+                            provider=self.name,
+                            available=True,
+                            detail="ElevenLabs ready (scoped API key without user_read).",
+                            engine=self.model_id,
+                            extra={"is_cloud": True},
+                        )
+                except ValueError:
+                    pass
             return ProviderHealth(
                 provider=self.name,
                 available=False,

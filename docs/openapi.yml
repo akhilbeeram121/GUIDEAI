@@ -7322,6 +7322,14 @@ components:
           maxLength: 120
         output: {}
         error: {}
+        error_category:
+          type: string
+          nullable: true
+          readOnly: true
+        recovery_action:
+          type: string
+          nullable: true
+          readOnly: true
         warnings: {}
         missing_inputs: {}
         prompt_version:
@@ -7359,8 +7367,10 @@ components:
       required:
       - agent_key
       - created_at
+      - error_category
       - id
       - label
+      - recovery_action
     AgentExecutionSummary:
       type: object
       properties:
@@ -7391,6 +7401,14 @@ components:
           type: string
           maxLength: 120
         error: {}
+        error_category:
+          type: string
+          nullable: true
+          readOnly: true
+        recovery_action:
+          type: string
+          nullable: true
+          readOnly: true
         warnings: {}
         missing_inputs: {}
         prompt_version:
@@ -7428,8 +7446,10 @@ components:
       required:
       - agent_key
       - created_at
+      - error_category
       - id
       - label
+      - recovery_action
     AnalysisRun:
       type: object
       properties:
@@ -7468,6 +7488,9 @@ components:
           format: int64
         is_demo:
           type: boolean
+        is_outdated:
+          type: boolean
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -7494,6 +7517,7 @@ components:
       - business_id
       - created_at
       - id
+      - is_outdated
       - modules
       - profile_revision
       - profile_version

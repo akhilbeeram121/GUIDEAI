@@ -144,6 +144,16 @@ export interface Execution {
   input_version: string;
   output?: { data: any; warnings: string[]; assumptions: string[]; missing_inputs: MissingInput[]; is_demo: boolean; status: string };
   error: { code?: string; message?: string } | Record<string, never>;
+  error_category?:
+    | "MISSING_REQUIRED_INPUT"
+    | "INVALID_INPUT"
+    | "TEMPORARY_API_FAILURE"
+    | "PROVIDER_CONFIGURATION_ERROR"
+    | "NO_VERIFIED_DATA"
+    | "DEPENDENCY_FAILURE"
+    | "AUTHENTICATION_OR_PERMISSION_ERROR"
+    | null;
+  recovery_action?: string | null;
   warnings: string[];
   missing_inputs: MissingInput[];
   prompt_version: string;
@@ -151,6 +161,7 @@ export interface Execution {
   provider: Record<string, any>;
   external_calls: number;
   is_demo: boolean;
+  is_outdated?: boolean;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
@@ -179,6 +190,7 @@ export interface AnalysisRun {
   external_calls_used: number;
   pass_count: number;
   is_demo: boolean;
+  is_outdated?: boolean;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
@@ -220,6 +232,7 @@ export interface ReportSummary {
   status: "complete" | "partial" | "needs_input" | "failed";
   title: string;
   is_demo: boolean;
+  is_outdated?: boolean;
   created_at: string;
   run_id: string | null;
   profile_revision: number | null;
@@ -270,6 +283,7 @@ export interface RoadmapVersion {
   diff: any;
   start_date: string | null;
   is_demo: boolean;
+  is_outdated?: boolean;
   created_at: string;
   decided_at: string | null;
   decision_note: string;
@@ -334,6 +348,7 @@ export interface Competitor {
   is_active: boolean;
   evidence: Evidence[];
   is_demo: boolean;
+  is_outdated?: boolean;
   created_at: string;
   removed_at: string | null;
 }

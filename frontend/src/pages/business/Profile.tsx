@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, BadgeCheck, CircleHelp, ExternalLink, FileText, History, LoaderCircle, Pencil, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -132,6 +132,10 @@ export default function Profile() {
   const { business } = useBusinessContext();
   const schema = useProfileSchema();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const resumeRunId = searchParams.get("resumeRun")?.trim() || null;
+  const resumeAgent = searchParams.get("agent")?.trim() || null;
+  const resumeField = searchParams.get("field")?.trim() || null;
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
   const versions = useQuery({ queryKey: keys.versions(business.id), queryFn: () => api<ProfileVersion[]>(`/businesses/${business.id}/profile/versions/`) });
@@ -169,6 +173,27 @@ export default function Profile() {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
+  const saveAndResume = useMutation({
+    mutationFn: async () => {
+      if (state.has_unconfirmed_changes || !state.latest_version) {
+        await api<ProfileVersion>(`/businesses/${business.id}/profile/confirm/`, { method: "POST" });
+      }
+      if (resumeRunId && resumeAgent) {
+        await api(`/analysis-runs/${resumeRunId}/retry/`, { method: "POST", body: { modules: [resumeAgent] } });
+      }
+    },
+    onSuccess: () => {
+      toast.success("Profile saved. Resuming analysis.");
+      queryClient.invalidateQueries({ queryKey: ["business", business.id] });
+      queryClient.invalidateQueries({ queryKey: keys.runs(business.id) });
+      if (resumeRunId) {
+        navigate(`/app/b/${business.id}/analysis/${resumeRunId}`);
+      } else {
+        navigate(`/app/b/${business.id}/analysis`);
+      }
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
   if (schema.isLoading) return <LoadingBlock label="Loading profile" />;
   if (schema.error || !schema.data) return <ErrorState error={schema.error} onRetry={() => schema.refetch()} />;
   const facts = business.profile.facts;
@@ -202,6 +227,26 @@ export default function Profile() {
           </>
         }
       />
+      {resumeRunId ? (
+        <Callout tone="info" title="Fix and Resume Analysis" icon={RefreshCw}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm">
+              {resumeField
+                ? `Update "${resumeField}" below, then click Save & Resume Analysis to continue your run.`
+                : "Update the missing details below, then click Save & Resume Analysis to continue your run."}
+            </p>
+            <Button
+              size="sm"
+              className="shrink-0 bg-[#155EEF] text-white hover:bg-[#124BCC]"
+              onClick={() => saveAndResume.mutate()}
+              disabled={saveAndResume.isPending || !activityKnown}
+            >
+              {saveAndResume.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+              Save &amp; Resume Analysis
+            </Button>
+          </div>
+        </Callout>
+      ) : null}
       {!activityKnown ? <Callout tone="warning" title="Activity is required">Add what the business does. Missing activity blocks analysis.</Callout> : null}
       {state.latest_version && state.has_unconfirmed_changes ? (
         <Callout tone="info" title="Unconfirmed changes" icon={History}>

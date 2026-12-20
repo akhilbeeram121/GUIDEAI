@@ -6,11 +6,35 @@ loaded from ``backend/.env``). See ENVIRONMENT_VARIABLES.md for the full list.
 
 from __future__ import annotations
 
+import os
+import ssl
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 from config.env import env_bool, env_float, env_int, env_list, env_str, load_dotenv
+
+
+def _ensure_windows_ca_bundle() -> None:
+    """Include Windows ROOT certificates in SSL_CERT_FILE so httpx trusts local CAs."""
+    if sys.platform != "win32" or os.environ.get("SSL_CERT_FILE"):
+        return
+    try:
+        import certifi
+
+        bundle_path = Path(tempfile.gettempdir()) / "guidai_windows_cacert.pem"
+        if not bundle_path.exists():
+            parts = [Path(certifi.where()).read_text(encoding="utf-8")]
+            for cert_bytes, _, _ in ssl.enum_certificates("ROOT"):
+                parts.append(ssl.DER_cert_to_PEM_cert(cert_bytes))
+            bundle_path.write_text("\n".join(parts), encoding="utf-8")
+        os.environ["SSL_CERT_FILE"] = str(bundle_path)
+    except Exception:
+        pass
+
+
+_ensure_windows_ca_bundle()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BASE_DIR.parent

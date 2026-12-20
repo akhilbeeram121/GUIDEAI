@@ -122,3 +122,19 @@ def test_elevenlabs_transcribe_maps_bcp47_to_iso639_3():
     assert "scribe_v2" in captured["body"]
     assert "tel" in captured["body"]
     assert "కాకినాడ" in res.text
+
+
+def test_elevenlabs_health_accepts_scoped_key_missing_user_read():
+    provider = ElevenLabsProvider(
+        api_key="sk_scoped_123",
+        transport=_mock_transport(
+            lambda r: httpx.Response(
+                401,
+                json={"detail": {"status": "missing_permissions", "message": "missing user_read"}},
+            )
+        ),
+    )
+    health = provider.health()
+    assert health.available is True
+    assert "scoped" in health.detail.lower()
+    assert health.extra["is_cloud"] is True

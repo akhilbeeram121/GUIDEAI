@@ -67,6 +67,7 @@ test("chat: contribution per loaf runs only the finance specialist and keeps con
   await page.getByRole("button", { name: "New conversation" }).first().click();
   await expect(page).not.toHaveURL(conversationUrl);
   // A new conversation reuses the saved price and cost, and asks for the inputs that are still missing.
+  await expect(page.getByText("Ask about this business")).toBeVisible();
   const missing = await ask(page, "Can I profit at this price?");
   await expect(missing).toContainText("contributes ₹20.00");
   await expect(missing).toContainText("How many loaves do you expect to sell per month?");
@@ -164,11 +165,11 @@ test("multiple businesses: resume a draft, switch, isolated weekly plan, circula
 
   // Switch with the business switcher.
   await page.getByRole("link", { name: /Sweet Crust Bakery/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Sweet Crust Bakery" })).toBeVisible();
-  await page.getByRole("button", { name: "Switch business" }).click();
+  await expect(page.getByRole("button", { name: /Sweet Crust Bakery/ })).toBeVisible();
+  await page.getByRole("button", { name: /Sweet Crust Bakery/ }).click();
   await page.getByRole("menuitem", { name: "Glow Salon" }).click();
   await expect(page).toHaveURL(`/app/b/${salon}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Glow Salon" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Glow Salon/ })).toBeVisible();
 
   // Edit the draft's profile.
   await page.goto(`/app/b/${salon}/profile`);
@@ -185,7 +186,7 @@ test("multiple businesses: resume a draft, switch, isolated weekly plan, circula
   await expect(salonReply).toContainText("You don't have a saved plan for this business yet.");
   for (const title of bakeryTasks) await expect(salonReply).not.toContainText(title);
 
-  await page.getByRole("button", { name: "Switch business" }).click();
+  await page.getByRole("button", { name: /Glow Salon/ }).click();
   await page.getByRole("menuitem", { name: "Sweet Crust Bakery" }).click();
   await page.goto(`/app/b/${bakery}/chat`);
   await page.getByRole("button", { name: "New conversation" }).first().click();
@@ -263,7 +264,7 @@ test("account isolation, data export and account deletion (FR-019, PRD §27.3 st
 
   // The first owner is unaffected.
   await page.goto(`/app/b/${bakery}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Sweet Crust Bakery" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Sweet Crust Bakery/ })).toBeVisible();
   await otherContext.close();
   await secondContext.close();
 });

@@ -29,8 +29,8 @@ export function UserMenu({ businessId }: { businessId?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="gap-1.5 px-1.5 hover:bg-[#F5F7FA]" aria-label="Account menu">
-          <span className="grid size-8 place-items-center rounded-full bg-[#0B3085] text-xs font-semibold text-white">
+        <Button variant="ghost" className="gap-1.5 px-1.5 hover:bg-[#F5F7FA]" aria-label={`${initials} Account menu`}>
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-[#0B3085] text-xs font-semibold text-white">
             {initials}
           </span>
           <ChevronDown className="size-4 text-[#667085]" aria-hidden="true" />

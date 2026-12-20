@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { login, logout } from "./helpers";
 
 test("Admin Dashboard, Mentor Invite/Accept, Deactivation, Audit Log & Entrepreneur 403", async ({ page }) => {
   test.setTimeout(120_000);
@@ -23,11 +23,12 @@ test("Admin Dashboard, Mentor Invite/Accept, Deactivation, Audit Log & Entrepren
   const setupUrl = await page.getByTestId("dev-setup-link").innerText();
 
   // 3. Accept invitation in development flow
+  await logout(page);
   await page.goto(setupUrl);
   await page.locator("#inv-password").fill("MentorPass#2026");
   await page.locator("#inv-confirm").fill("MentorPass#2026");
   await page.getByRole("button", { name: "Activate mentor account" }).click();
-  await expect(page.getByText("Account activated")).toBeVisible();
+  await expect(page.getByText("Account activated", { exact: true })).toBeVisible();
 
   // 4. Sign out and verify entrepreneur receives 403 / access denied on /admin
   await login(page, "entrepreneur@guidai.local", "BakeryDemo123!");

@@ -164,7 +164,7 @@ test("competitors are saved and removed while old reports keep them; the library
   await expect(first).toContainText(/Reviewed \d{1,2} \w{3} \d{4}/);
   await page.locator("#library-q").fill("aviation fuel permit drones");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Coverage gap")).toBeVisible();
+  await expect(page.getByText("Coverage gap", { exact: true })).toBeVisible();
 
   // Providers without configuration show an unavailable state instead of a simulated success.
   await page.goto("/app/account");

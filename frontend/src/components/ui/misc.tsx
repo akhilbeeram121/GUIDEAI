@@ -36,7 +36,7 @@ export function Switch({ className, ...props }: React.ComponentPropsWithoutRef<t
 export const Tabs = TabsPrimitive.Root;
 
 export function TabsList({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn("inline-flex h-10 items-center gap-1 rounded-lg bg-[#efece4] p-1 text-muted-foreground overflow-x-auto max-w-full", className)} {...props} />;
+  return <TabsPrimitive.List className={cn("inline-flex h-10 items-center gap-1 rounded-lg bg-[#efece4] p-1 text-[#475467] overflow-x-auto max-w-full", className)} {...props} />;
 }
 
 export function TabsTrigger({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {

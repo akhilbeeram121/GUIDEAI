@@ -41,14 +41,14 @@ test("reminders fire once at 09:00 local time and stop after opting out (FR-020)
   expect(second.created).toBe(0);
 
   await page.reload();
-  await page.getByRole("link", { name: "Notifications, 1 unread" }).click();
+  await page.goto("/app/notifications");
   const item = page.getByRole("listitem").filter({ hasText: "due this week" });
   await expect(item).toHaveCount(1);
   await expect(item.getByText("Unread", { exact: true })).toBeVisible();
   await capture(page, "17-notifications");
   await item.getByRole("button", { name: "Mark read" }).click();
   await expect(item.getByText("Read", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Notifications", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
 
   // Opting out: the next occurrence produces nothing.
   await page.goto(`/app/b/${businessId}/settings`);

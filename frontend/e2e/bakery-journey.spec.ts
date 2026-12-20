@@ -54,7 +54,7 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
     await answer(page, "About 150 loaves a day", "What opening hours are you planning?");
     await answer(page, "8 am to 9 pm, every day", "selling price and the variable cost per unit");
     await answer(page, "Bread sells for ₹40 a loaf and the variable cost is ₹20 per loaf.", "Saved as editable financial assumptions");
-    await expect(page.getByText("Briefing complete — review and confirm your profile.")).toBeVisible();
+    await expect(page.getByText("Your business details are ready. Let's review your profile before starting the analysis.")).toBeVisible();
     await expect(facts).toContainText("150 loaves a day");
     await expect(facts).not.toContainText("120 loaves a day");
   });
@@ -120,9 +120,10 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
   let reportUrl = "";
   await test.step("orchestrated analysis runs every module and labels demo research (FR-006–FR-012)", async () => {
     await page.goto(`${base}/analysis`);
-    await expect(page.getByText("6 module(s) will run including Business Understanding.")).toBeVisible();
-    await page.locator("#question").fill("Is there demand for custom cakes near Benz Circle?");
-    await page.getByRole("button", { name: "Start analysis" }).click();
+    await expect(page.getByRole("heading", { name: "Analysis areas" })).toBeVisible();
+    await expect(page.getByText("5 selected", { exact: true })).toBeVisible();
+    await page.locator("#analysis-question").fill("Is there demand for custom cakes near Benz Circle?");
+    await page.getByRole("button", { name: "Run analysis" }).click();
     await expect(page).toHaveURL(/\/analysis\/[0-9a-f-]+$/);
     await waitForRunToFinish(page);
     for (const module of ["business_understanding", "financial_feasibility", "business_requirements", "strategy_roadmap"]) {
@@ -232,8 +233,8 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
     await page.goto(reportUrl);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.goto(base);
-    await expect(page.getByRole("heading", { level: 1, name: "Sweet Crust Bakery" })).toBeVisible();
-    await expect(page.getByText(/bakery · Vijayawada, Andhra Pradesh · .* · profile v1/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Sweet Crust Bakery/ })).toBeVisible();
+    await expect(page.getByText(/bakery · Vijayawada, Andhra Pradesh · .* · Profile v1/)).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Loading" })).toHaveCount(0);
     await capture(page, "11-overview");
   });

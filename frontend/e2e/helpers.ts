@@ -50,12 +50,12 @@ export async function login(page: Page, email: string, password = PASSWORD): Pro
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/app/);
+  await expect(page).toHaveURL(/\/(?:app|admin)(?:\/|$)/);
 }
 
 export async function logout(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: /Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/login$/);
 }
 
@@ -190,7 +190,7 @@ export async function waitForPage(page: Page) {
 /** WCAG 2.0/2.1 A and AA violations reported by axe-core, formatted for assertion messages. */
 export async function axeViolations(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  return results.violations.map((v) => `${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join(" | ")}`);
+  return results.violations.map((v) => `${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} ${n.html}`).join(" | ")}`);
 }
 
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
@@ -220,7 +220,7 @@ export async function runAnalysisFromUi(page: Page, businessId: string, goals?: 
       if (goals.includes(label) !== (await checkbox.isChecked())) await checkbox.click();
     }
   }
-  await page.getByRole("button", { name: "Start analysis" }).click();
+  await page.getByRole("button", { name: "Run analysis" }).click();
   await expect(page).toHaveURL(/\/analysis\/[0-9a-f-]+$/);
   await waitForRunToFinish(page);
   return page.url().split("/").pop()!;

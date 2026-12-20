@@ -54,7 +54,7 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
     await answer(page, "About 150 loaves a day", "What opening hours are you planning?");
     await answer(page, "8 am to 9 pm, every day", "selling price and the variable cost per unit");
     await answer(page, "Bread sells for ₹40 a loaf and the variable cost is ₹20 per loaf.", "Saved as editable financial assumptions");
-    await expect(page.getByText("Briefing complete — review and confirm your profile.")).toBeVisible();
+    await expect(page.getByText("Your business details are ready. Let's review your profile before starting the analysis.")).toBeVisible();
     await expect(facts).toContainText("150 loaves a day");
     await expect(facts).not.toContainText("120 loaves a day");
   });

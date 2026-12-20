@@ -27,7 +27,7 @@ test("Admin Dashboard, Mentor Invite/Accept, Deactivation, Audit Log & Entrepren
   await page.locator("#inv-password").fill("MentorPass#2026");
   await page.locator("#inv-confirm").fill("MentorPass#2026");
   await page.getByRole("button", { name: "Activate mentor account" }).click();
-  await expect(page.getByText("Account activated")).toBeVisible();
+  await expect(page.getByText("Account activated", { exact: true })).toBeVisible();
 
   // 4. Sign out and verify entrepreneur receives 403 / access denied on /admin
   await login(page, "entrepreneur@guidai.local", "BakeryDemo123!");

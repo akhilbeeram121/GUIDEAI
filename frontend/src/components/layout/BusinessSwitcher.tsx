@@ -48,7 +48,7 @@ export function BusinessSwitcher({ businessId, collapsed = false, onNavigate }: 
     <DropdownMenuTrigger asChild>
       <button
         type="button"
-        aria-label={`${t("sidebar.myBusinessLabel")}: ${displayTitle}`}
+        aria-label={`${t("sidebar.myBusinessLabel")}: ${initial}, ${displayTitle}`}
         className={cn(
           "flex w-full cursor-pointer items-center rounded-[10px] border border-[rgba(255,255,255,0.20)] bg-[rgba(255,255,255,0.08)] text-left text-white transition-colors duration-150 hover:bg-[rgba(255,255,255,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7CBF2]",
           collapsed ? "h-[42px] justify-center p-1.5" : "h-[46px] justify-between gap-2.5 px-3",

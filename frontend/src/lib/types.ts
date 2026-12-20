@@ -65,6 +65,7 @@ export interface Workspace {
   updated_at: string;
   completeness: number;
   latest_revision: number | null;
+  location?: string;
 }
 
 export interface WorkspaceDetail extends Workspace {

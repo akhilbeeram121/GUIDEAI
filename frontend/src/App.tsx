@@ -7,6 +7,7 @@ import { LoadingBlock } from "@/components/common/States";
 import { AppShell } from "@/components/layout/AppShell";
 import { TooltipProvider } from "@/components/ui/misc";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { LocaleProvider } from "@/lib/i18n";
 import { createQueryClient } from "@/lib/queryClient";
 import { Landing } from "@/pages/Landing";
 import { LoginPage, RegisterPage } from "@/pages/auth/AuthPages";
@@ -150,12 +151,14 @@ export function App() {
   const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <RouterProvider router={router} />
-          <Toaster position="top-right" richColors closeButton toastOptions={{ className: "font-sans" }} />
-        </TooltipProvider>
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <RouterProvider router={router} />
+            <Toaster position="top-right" richColors closeButton toastOptions={{ className: "font-sans" }} />
+          </TooltipProvider>
+        </AuthProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

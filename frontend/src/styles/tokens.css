@@ -11,40 +11,41 @@
  * meets 4.5:1 on the tinted panels (#F6F4EF, #EEF3FB).
  */
 :root {
-  --brand-navy: #0a3d91;
+  --brand-navy: #091a36;
+  --brand-navy-secondary: #172f57;
   --brand-blue: #0078ff;
-  --brand-orange: #ff8a00;
-  --brand-orange-text: #a85400;
-  --brand-canvas: #faf9f6;
+  --brand-orange: #ff6500;
+  --brand-orange-text: #c2410c;
+  --brand-canvas: #f5f7fa;
   --brand-gray: #64748b;
 
-  --background: #faf9f6;
+  --background: #f5f7fa;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #0066d6;
-  --primary-hover: #0057b8;
+  --primary: #091a36;
+  --primary-hover: #172f57;
   --primary-foreground: #ffffff;
-  --secondary: #eef3fb;
-  --secondary-foreground: #0a3d91;
-  --muted: #f3f2ee;
-  --muted-foreground: #5f6b7d;
-  --accent: #ff8a00;
-  --accent-foreground: #1b1300;
-  --destructive: #c62828;
+  --secondary: #eef2f7;
+  --secondary-foreground: #091a36;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #ff6500;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
-  --border: #e5e3dc;
-  --input: #d9d6cc;
-  --ring: #0078ff;
-  --radius: 0.8rem;
+  --success: #16a34a;
+  --warning: #d97706;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #091a36;
+  --radius: 0.75rem;
 
-  --chart-1: #0078ff;
-  --chart-2: #0a3d91;
-  --chart-3: #ff8a00;
-  --chart-4: #15803d;
+  --chart-1: #091a36;
+  --chart-2: #ff6500;
+  --chart-3: #16a34a;
+  --chart-4: #64748b;
   --chart-5: #94a3b8;
 }

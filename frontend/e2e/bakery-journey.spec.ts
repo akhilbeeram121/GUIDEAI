@@ -120,9 +120,10 @@ test("pre-launch bakery: briefing, correction, analysis, report, tasks, revision
   let reportUrl = "";
   await test.step("orchestrated analysis runs every module and labels demo research (FR-006–FR-012)", async () => {
     await page.goto(`${base}/analysis`);
-    await expect(page.getByText("6 module(s) will run including Business Understanding.")).toBeVisible();
-    await page.locator("#question").fill("Is there demand for custom cakes near Benz Circle?");
-    await page.getByRole("button", { name: "Start analysis" }).click();
+    await expect(page.getByRole("heading", { name: "Analysis areas" })).toBeVisible();
+    await expect(page.getByText("5 selected", { exact: true })).toBeVisible();
+    await page.locator("#analysis-question").fill("Is there demand for custom cakes near Benz Circle?");
+    await page.getByRole("button", { name: "Run analysis" }).click();
     await expect(page).toHaveURL(/\/analysis\/[0-9a-f-]+$/);
     await waitForRunToFinish(page);
     for (const module of ["business_understanding", "financial_feasibility", "business_requirements", "strategy_roadmap"]) {

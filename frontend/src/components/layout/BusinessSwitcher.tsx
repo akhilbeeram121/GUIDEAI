@@ -48,7 +48,7 @@ export function BusinessSwitcher({ businessId, collapsed = false, onNavigate }: 
     <DropdownMenuTrigger asChild>
       <button
         type="button"
-        aria-label={`${t("sidebar.myBusinessLabel")}: ${initial}, ${displayTitle}`}
+        aria-label={`${initial} ${displayTitle}, ${t("sidebar.myBusinessLabel")}`}
         className={cn(
           "flex w-full cursor-pointer items-center rounded-[10px] border border-[rgba(255,255,255,0.20)] bg-[rgba(255,255,255,0.08)] text-left text-white transition-colors duration-150 hover:bg-[rgba(255,255,255,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7CBF2]",
           collapsed ? "h-[42px] justify-center p-1.5" : "h-[46px] justify-between gap-2.5 px-3",
@@ -56,7 +56,7 @@ export function BusinessSwitcher({ businessId, collapsed = false, onNavigate }: 
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md bg-white/15 text-xs font-semibold text-white">
-            {current ? initial : <Building2 className="size-3.5" aria-hidden="true" />}
+            {current ? `${initial} ` : <Building2 className="size-3.5" aria-hidden="true" />}
           </span>
           {!collapsed ? <span className="truncate text-[14px] font-medium text-white">{displayTitle}</span> : null}
         </span>

@@ -59,7 +59,7 @@ test.describe("Authentication (FR-001)", () => {
     const fresh = await browser.newContext();
     const tab = await fresh.newPage();
     await login(tab, email);
-    await expect(tab.getByRole("button", { name: "Account menu" })).toBeVisible();
+    await expect(tab.getByRole("button", { name: /Account menu/ })).toBeVisible();
     await fresh.close();
   });
 });

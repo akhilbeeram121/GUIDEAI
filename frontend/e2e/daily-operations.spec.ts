@@ -166,7 +166,7 @@ test("multiple businesses: resume a draft, switch, isolated weekly plan, circula
   // Switch with the business switcher.
   await page.getByRole("link", { name: /Sweet Crust Bakery/ }).click();
   await expect(page.getByRole("button", { name: /Sweet Crust Bakery/ })).toBeVisible();
-  await page.getByRole("button", { name: /My business: Sweet Crust Bakery/ }).click();
+  await page.getByRole("button", { name: /Sweet Crust Bakery/ }).click();
   await page.getByRole("menuitem", { name: "Glow Salon" }).click();
   await expect(page).toHaveURL(`/app/b/${salon}`);
   await expect(page.getByRole("button", { name: /Glow Salon/ })).toBeVisible();
@@ -186,7 +186,7 @@ test("multiple businesses: resume a draft, switch, isolated weekly plan, circula
   await expect(salonReply).toContainText("You don't have a saved plan for this business yet.");
   for (const title of bakeryTasks) await expect(salonReply).not.toContainText(title);
 
-  await page.getByRole("button", { name: "Switch business" }).click();
+  await page.getByRole("button", { name: /Glow Salon/ }).click();
   await page.getByRole("menuitem", { name: "Sweet Crust Bakery" }).click();
   await page.goto(`/app/b/${bakery}/chat`);
   await page.getByRole("button", { name: "New conversation" }).first().click();

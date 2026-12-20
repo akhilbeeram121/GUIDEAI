@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CircleHelp, FileText, LoaderCircle, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, LoaderCircle, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
+import { MissingInputsCard } from "@/components/common/MissingInputsCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Callout, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { DemoBadge } from "@/components/common/Evidence";
@@ -14,7 +15,7 @@ import { keys } from "@/hooks/queries";
 import { api, errorMessage } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import { MODULE_LABELS } from "@/lib/labels";
-import type { AnalysisRun } from "@/lib/types";
+import type { AnalysisRun, Assumption } from "@/lib/types";
 import { useBusinessContext } from "./BusinessLayout";
 
 const ACTIVE = new Set(["queued", "running"]);
@@ -34,6 +35,10 @@ export default function RunDetail() {
     queryKey: keys.run(runId!),
     queryFn: () => api<AnalysisRun>(`/analysis-runs/${runId}/`),
     refetchInterval: (query) => (query.state.data && ACTIVE.has(query.state.data.status) ? 2000 : false),
+  });
+  const assumptions = useQuery({
+    queryKey: keys.assumptions(business.id),
+    queryFn: () => api<Assumption[]>(`/businesses/${business.id}/assumptions/`),
   });
   const retry = useMutation({
     mutationFn: (modules: string[]) => api<AnalysisRun>(`/analysis-runs/${runId}/retry/`, { method: "POST", body: { modules } }),
@@ -91,29 +96,27 @@ export default function RunDetail() {
       </div>
 
       {finished && data.summary?.questions?.length ? (
-        <Card className="p-5">
-          <h2 className="flex items-center gap-2 text-base font-semibold">
-            <CircleHelp className="size-5" aria-hidden="true" /> Information needed to continue
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {data.summary.questions.map((q, i) => (
-              <li key={i} className="rounded-lg bg-[#fff8ee] p-3">
-                <p className="font-medium">{q.question}</p>
-                <p className="text-xs text-muted-foreground">
-                  {MODULE_LABELS[q.module ?? ""] ?? q.module} · {q.why}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link to={`/app/b/${business.id}/profile`}>Update profile</Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={`/app/b/${business.id}/financials`}>Add financial inputs</Link>
-            </Button>
-          </div>
-        </Card>
+        <MissingInputsCard
+          businessId={business.id}
+          currency={business.currency}
+          questions={data.summary.questions}
+          assumptions={assumptions.data ?? []}
+          footer={
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link to={`/app/b/${business.id}/profile`}>Update profile</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link to={`/app/b/${business.id}/financials`}>Add financial inputs</Link>
+              </Button>
+              {retryable.some((m) => m.agent_key === "financial_feasibility") ? (
+                <Button size="sm" variant="accent" onClick={() => retry.mutate(["financial_feasibility"])} disabled={retry.isPending}>
+                  <RefreshCw /> Retry Financial Feasibility
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
 
       <ol className="grid gap-3" aria-label="Module statuses">

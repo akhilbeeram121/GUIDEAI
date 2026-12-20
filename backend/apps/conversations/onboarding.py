@@ -9,6 +9,12 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accessibility.language import (
+    DetectedLanguage,
+    detect_message_language,
+    has_script,
+    multilingual_system_instruction,
+)
 from apps.agents.business_understanding.agent import BusinessUnderstandingAgent
 from apps.agents.business_understanding.onboarding import mark_asked, merge_answer, next_question, previous_question, progress
 from apps.agents.models import ProviderUsage
@@ -156,9 +162,27 @@ def handle_turn(conversation: Conversation, user, *, content: str, structured: d
             text = str(structured.get("value"))
     if action in {"unknown", "skip"} and not text:
         text = "Not sure yet."
+    prev_lang = (conversation.context or {}).get("last_language")
+    detected = detect_message_language(
+        text,
+        fallback_locale=workspace.locale or "en-IN",
+        previous_locale=prev_lang,
+    )
+    conversation.context = {
+        **(conversation.context or {}),
+        "last_language": detected.locale,
+        "last_romanized": detected.romanized,
+    }
     user_message = Message.objects.create(
         conversation=conversation, role=Message.Role.USER, content=text[:4000],
-        metadata={"structured": structured, "action": action, "question_key": pending.get("key")},
+        metadata={
+            "structured": structured,
+            "action": action,
+            "question_key": pending.get("key"),
+            "detected_language": detected.locale,
+            "romanized": detected.romanized,
+            "script": detected.script,
+        },
     )
     if not facts and not state.get("started"):
         state["started"] = True
@@ -217,10 +241,27 @@ def handle_turn(conversation: Conversation, user, *, content: str, structured: d
         parts.append(question["text"])
     else:
         parts.append("I have enough for a first profile. Please review it — correct anything that's wrong — and confirm it before analysis.")
+    reply_content = " ".join(parts)
+    response_lang = "en-IN"
+    native_rendered = False
+    if not detected.locale.startswith("en") and llm.is_available():
+        natural, ok = _render_onboarding_reply(
+            reply_content,
+            user_text=text,
+            detected=detected,
+            llm=llm,
+            user=user,
+            workspace=workspace,
+        )
+        if ok:
+            reply_content = natural
+            response_lang = detected.locale
+            native_rendered = True
+
     reply = Message.objects.create(
         conversation=conversation,
         role=Message.Role.ASSISTANT,
-        content=" ".join(parts),
+        content=reply_content,
         metadata={
             "kind": "question" if question else "complete",
             "question": question,
@@ -231,10 +272,55 @@ def handle_turn(conversation: Conversation, user, *, content: str, structured: d
             "saved_assumptions": saved_costs,
             "extraction": info,
             "progress": progress(facts, state),
+            "detected_language": detected.locale,
+            "response_language": response_lang,
+            "native_rendered": native_rendered,
+            "romanized": detected.romanized,
         },
     )
-    conversation.save(update_fields=["updated_at"])
+    conversation.save(update_fields=["context", "updated_at"])
     return _payload(conversation, user_message, reply, facts, state, workspace)
+
+
+def _render_onboarding_reply(
+    canonical_reply: str,
+    *,
+    user_text: str,
+    detected: DetectedLanguage,
+    llm,
+    user,
+    workspace,
+) -> tuple[str, bool]:
+    """Rewrite the canonical onboarding reply naturally in the user's language and script."""
+    from pydantic import BaseModel, Field
+
+    from apps.agents.providers.base import ProviderError
+
+    class _NaturalOnboardingReply(BaseModel):
+        reply: str = Field(min_length=1, max_length=2000)
+
+    call = _small_call_context()
+    try:
+        result = llm.complete_json(
+            system=(
+                f"{multilingual_system_instruction(detected)}\n"
+                "Rewrite the assistant reply below so it sounds like a warm, natural human business "
+                "advisor acknowledging what the user said and asking the single next question. "
+                "Keep all factual details, saved numbers, warnings, and questions accurate."
+            ),
+            user=f"User just said: {user_text}\n\nCanonical assistant reply to express naturally:\n{canonical_reply}",
+            schema=_NaturalOnboardingReply,
+            schema_name="NaturalOnboardingReply",
+            ctx=call,
+        )
+        out = result.data.reply.strip()
+        script_ok = bool(out) if detected.romanized else has_script(out, detected.locale)
+        if script_ok:
+            _save_usage(call, user, workspace)
+            return out, True
+    except ProviderError:
+        pass
+    return canonical_reply, False
 
 
 def _payload(conversation, user_message, reply, facts, state, workspace) -> dict[str, Any]:

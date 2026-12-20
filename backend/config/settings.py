@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.integrations",
     "apps.analytics",
+    "apps.accessibility",
 ]
 
 MIDDLEWARE = [
@@ -203,6 +204,9 @@ REST_FRAMEWORK = {
         "chat": env_str("GUIDAI_THROTTLE_CHAT", "120/hour"),
         "import": env_str("GUIDAI_THROTTLE_IMPORT", "60/hour"),
         "export": env_str("GUIDAI_THROTTLE_EXPORT", "20/hour"),
+        "voice_stt": env_str("GUIDAI_THROTTLE_VOICE_STT", "60/hour"),
+        "voice_tts": env_str("GUIDAI_THROTTLE_VOICE_TTS", "120/hour"),
+        "voice_translate": env_str("GUIDAI_THROTTLE_VOICE_TRANSLATE", "120/hour"),
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
@@ -311,6 +315,32 @@ GUIDAI = {
     "SCHEDULER": {"INTERVAL_SECONDS": env_int("GUIDAI_SCHEDULER_INTERVAL_SECONDS", 60)},
     "ENCRYPTION_KEY": env_str("GUIDAI_ENCRYPTION_KEY"),
     "ENABLE_SANDBOX_CONNECTOR": env_bool("GUIDAI_ENABLE_SANDBOX_CONNECTOR", DEBUG or TESTING),
+    "ACCESSIBILITY": {
+        "VOICE_ENABLED": env_bool("GUIDAI_VOICE_ENABLED", True),
+        "VOICE_PROVIDER": env_str("GUIDAI_VOICE_PROVIDER", "elevenlabs").lower(),
+        "STT_PROVIDER": env_str("GUIDAI_STT_PROVIDER", env_str("GUIDAI_VOICE_PROVIDER", "elevenlabs")).lower(),
+        "STT_FALLBACK_PROVIDER": env_str("GUIDAI_STT_FALLBACK_PROVIDER", "").lower(),
+        "TTS_PROVIDER": env_str("GUIDAI_TTS_PROVIDER", env_str("GUIDAI_VOICE_PROVIDER", "elevenlabs")).lower(),
+        "VOICESTUDIO_BASE_URL": env_str("GUIDAI_VOICESTUDIO_BASE_URL", "http://127.0.0.1:3900/v1"),
+        "VOICESTUDIO_API_KEY": env_str("GUIDAI_VOICESTUDIO_API_KEY", "local"),
+        "VOICESTUDIO_TTS_MODEL": env_str("GUIDAI_VOICESTUDIO_TTS_MODEL", "tts-1"),
+        "VOICESTUDIO_STT_MODEL": env_str("GUIDAI_VOICESTUDIO_STT_MODEL", "whisper-1"),
+        "VOICESTUDIO_TIMEOUT": env_float("GUIDAI_VOICESTUDIO_TIMEOUT", 120.0),
+        "ELEVENLABS_API_KEY": env_str("GUIDAI_ELEVENLABS_API_KEY", ""),
+        "ELEVENLABS_BASE_URL": env_str("GUIDAI_ELEVENLABS_BASE_URL", "https://api.elevenlabs.io/v1"),
+        "ELEVENLABS_MODEL_ID": env_str("GUIDAI_ELEVENLABS_MODEL_ID", "eleven_v4_turbo"),
+        "ELEVENLABS_STT_MODEL": env_str("GUIDAI_ELEVENLABS_STT_MODEL", "scribe_v2"),
+        "ELEVENLABS_VOICE_ID": env_str("GUIDAI_ELEVENLABS_VOICE_ID", "hpp4J3VqNfWAUOO0d1Us"),
+        "ELEVENLABS_TIMEOUT": env_float("GUIDAI_ELEVENLABS_TIMEOUT", 45.0),
+        "TRANSLATION_PROVIDER": env_str("GUIDAI_TRANSLATION_PROVIDER", "indictrans2").lower(),
+        "INDICTRANS_URL": env_str("GUIDAI_INDICTRANS_URL", ""),
+        "TRANSLATION_TIMEOUT": env_float("GUIDAI_TRANSLATION_TIMEOUT", 120.0),
+        "TRANSLATION_DEVICE": env_str("GUIDAI_TRANSLATION_DEVICE", "cpu").lower(),
+        "DEFAULT_LANGUAGE": env_str("GUIDAI_DEFAULT_LANGUAGE", "en-IN"),
+        "SUPPORTED_LANGUAGES": env_list("GUIDAI_SUPPORTED_LANGUAGES", ["en-IN", "te-IN", "hi-IN"]),
+        "AUDIO_MAX_SIZE_MB": env_int("GUIDAI_AUDIO_MAX_SIZE_MB", 20),
+        "AUDIO_MAX_DURATION_SECONDS": env_int("GUIDAI_AUDIO_MAX_DURATION_SECONDS", 120),
+    },
 }
 
 PLAN_ACTUAL_WARNING_THRESHOLD_PCT = env_int("PLAN_ACTUAL_WARNING_THRESHOLD_PCT", 15)

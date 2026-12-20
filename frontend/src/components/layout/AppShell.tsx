@@ -20,6 +20,8 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
 
+import { VoiceModeToggle } from "@/components/accessibility/VoiceModeToggle";
+import { VoiceStatusIndicator } from "@/components/accessibility/VoiceStatusIndicator";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown";
@@ -407,6 +409,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-[15px] font-semibold text-[#0F172A] sm:text-base">{t("header.businessOverview")}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <VoiceStatusIndicator compact />
+            <VoiceModeToggle />
             <LanguageSelector businessId={businessId} />
             <NotificationBell />
             <UserMenu businessId={businessId} />

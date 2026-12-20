@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
+import { LocalizedText } from "@/components/accessibility/LocalizedText";
+import { ReadAloudButton } from "@/components/accessibility/ReadAloudButton";
+import { VoiceInput } from "@/components/accessibility/VoiceInput";
 import { ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
+import { translateCached } from "@/hooks/useLocalizedText";
+import { useSpeechGeneration } from "@/hooks/useSpeechGeneration";
+import { useVoiceMode } from "@/hooks/useVoiceMode";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,7 +44,22 @@ function Bubble({ message }: { message: Message }) {
       ) : null}
       <div className={cn("max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-xs", isUser ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card")}>
         <span className="sr-only">{isUser ? "You said:" : "GuidAI said:"}</span>
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        {isUser || message.metadata?.native_rendered ? (
+          <p className="whitespace-pre-wrap">{message.content}</p>
+        ) : (
+          <LocalizedText text={message.content} />
+        )}
+        {!isUser ? (
+          <div className="mt-2 flex items-center gap-2">
+            <ReadAloudButton
+              text={message.content}
+              autoTranslate={!message.metadata?.native_rendered}
+              size="sm"
+              variant="ghost"
+              sectionKey="onboarding"
+            />
+          </div>
+        ) : null}
         {!isUser && question?.why && message.metadata?.kind === "question" ? (
           <p className="mt-2 flex items-start gap-1.5 border-t border-border pt-2 text-xs text-muted-foreground">
             <CircleHelp className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Why I ask: {question.why}
@@ -51,6 +72,9 @@ function Bubble({ message }: { message: Message }) {
 
 export default function Onboarding() {
   const { business, refetch: refetchBusiness } = useBusinessContext();
+  const { voiceMode, locale, selectedVoice } = useVoiceMode();
+  const speech = useSpeechGeneration();
+  const lastSpokenRef = useRef<string>("");
   const queryClient = useQueryClient();
   const schema = useProfileSchema();
   const [text, setText] = useState("");
@@ -77,6 +101,42 @@ export default function Onboarding() {
   useEffect(() => {
     listRef.current?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length]);
+
+  useEffect(() => {
+    if (!voiceMode) {
+      speech.stop();
+      return;
+    }
+    const lastAssistant = [...messages].reverse().find((m) => m.role !== "user" && m.content?.trim());
+    if (!lastAssistant) return;
+    const spokenKey = `${lastAssistant.id}::${locale}`;
+    if (lastSpokenRef.current === spokenKey) return;
+    lastSpokenRef.current = spokenKey;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const alreadyNative = Boolean(lastAssistant.metadata?.native_rendered);
+        const targetLang = lastAssistant.metadata?.response_language || locale;
+        const textToSpeak = alreadyNative || targetLang.toLowerCase().startsWith("en")
+          ? lastAssistant.content
+          : await translateCached(lastAssistant.content, targetLang);
+        if (!cancelled) {
+          await speech.speakText(textToSpeak, {
+            language: targetLang,
+            voice: selectedVoice,
+            businessId: business.id,
+            sectionKey: "onboarding",
+          });
+        }
+      } catch {
+        // Translation error is already shown inline by LocalizedText; never silently speak English.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      speech.stop();
+    };
+  }, [messages, locale, voiceMode, selectedVoice, business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (state.data?.onboarding_status === "awaiting_review") refetchBusiness();
@@ -193,6 +253,14 @@ export default function Onboarding() {
                     maxLength={4000}
                     className="min-h-12 resize-none"
                     disabled={send.isPending}
+                  />
+                  <VoiceInput
+                    businessId={business.id}
+                    large={voiceMode}
+                    onConfirmed={(confirmedText) => {
+                      setText(confirmedText);
+                      send.mutate({ content: confirmedText });
+                    }}
                   />
                   <Button type="submit" size="icon" aria-label="Send answer" disabled={!text.trim() || send.isPending}>
                     <Send />

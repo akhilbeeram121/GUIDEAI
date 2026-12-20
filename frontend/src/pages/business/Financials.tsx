@@ -10,6 +10,8 @@ import { z } from "zod";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
 import { FinanceSection, MetricGrid } from "@/components/sections/FinanceSection";
+import { LoansTab } from "@/components/sections/LoansTab";
+import { SensitivityTab } from "@/components/sections/SensitivityTab";
 import { useLatestReport } from "@/components/sections/useReport";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -541,6 +543,8 @@ export default function Financials() {
           <TabsTrigger value="analysis">Unit economics</TabsTrigger>
           <TabsTrigger value="assumptions">Assumptions</TabsTrigger>
           <TabsTrigger value="actuals">Actuals & cash flow</TabsTrigger>
+          <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
+          <TabsTrigger value="loans">EMI & loans</TabsTrigger>
         </TabsList>
         <TabsContent value="analysis" className="space-y-6">
           {report.isLoading ? <LoadingBlock /> : report.error ? <ErrorState error={report.error} /> : <FinanceSection data={report.data?.sections?.financials} module={report.data?.sections?.modules?.financial_feasibility} />}
@@ -551,6 +555,12 @@ export default function Financials() {
         </TabsContent>
         <TabsContent value="actuals">
           <Actuals businessId={business.id} currency={business.currency} />
+        </TabsContent>
+        <TabsContent value="sensitivity">
+          <SensitivityTab businessId={business.id} currency={business.currency} />
+        </TabsContent>
+        <TabsContent value="loans">
+          <LoansTab businessId={business.id} currency={business.currency} />
         </TabsContent>
       </Tabs>
     </div>

@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
+import { LocalizedText } from "@/components/accessibility/LocalizedText";
+import { ReadAloudButton } from "@/components/accessibility/ReadAloudButton";
+import { VoiceInput } from "@/components/accessibility/VoiceInput";
 import { EmptyState, ErrorState, LoadingBlock, PageHeader } from "@/components/common/States";
+import { translateCached } from "@/hooks/useLocalizedText";
+import { useSpeechGeneration } from "@/hooks/useSpeechGeneration";
+import { useVoiceMode } from "@/hooks/useVoiceMode";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -91,6 +97,9 @@ function AssistantActions({ message, businessId }: { message: Message; businessI
 }
 
 function Thread({ conversationId, businessId }: { conversationId: string; businessId: string }) {
+  const { voiceMode, locale, selectedVoice } = useVoiceMode();
+  const speech = useSpeechGeneration();
+  const lastSpokenRef = useRef<string>("");
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -109,6 +118,42 @@ function Thread({ conversationId, businessId }: { conversationId: string; busine
     // Block body: newer browsers return a Promise from scrollIntoView, which React must not receive as a cleanup.
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
+
+  useEffect(() => {
+    if (!voiceMode) {
+      speech.stop();
+      return;
+    }
+    const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant" && m.content?.trim());
+    if (!lastAssistant) return;
+    const spokenKey = `${lastAssistant.id}::${locale}`;
+    if (lastSpokenRef.current === spokenKey) return;
+    lastSpokenRef.current = spokenKey;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const alreadyNative = Boolean(lastAssistant.metadata?.native_rendered);
+        const targetLang = lastAssistant.metadata?.response_language || locale;
+        const textToSpeak = alreadyNative || targetLang.toLowerCase().startsWith("en")
+          ? lastAssistant.content
+          : await translateCached(lastAssistant.content, targetLang);
+        if (!cancelled) {
+          await speech.speakText(textToSpeak, {
+            language: targetLang,
+            voice: selectedVoice,
+            businessId,
+            sectionKey: "chat",
+          });
+        }
+      } catch {
+        // Translation error is already shown inline by LocalizedText; never silently speak English.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      speech.stop();
+    };
+  }, [messages, locale, voiceMode, selectedVoice, businessId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (conversation.isLoading) return <LoadingBlock rows={2} />;
   if (conversation.error) return <ErrorState error={conversation.error} onRetry={() => conversation.refetch()} />;
   return (
@@ -137,7 +182,11 @@ function Thread({ conversationId, businessId }: { conversationId: string; busine
             ) : null}
             <div className={cn("max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed", m.role === "user" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card")}>
               <span className="sr-only">{m.role === "user" ? "You:" : "GuidAI:"}</span>
-              <p className="whitespace-pre-wrap">{m.content}</p>
+              {m.role === "assistant" && !m.metadata?.native_rendered ? (
+                <LocalizedText text={m.content} />
+              ) : (
+                <p className="whitespace-pre-wrap">{m.content}</p>
+              )}
               {m.role === "assistant" ? (
                 <>
                   {m.metadata?.citations?.length ? (
@@ -157,10 +206,31 @@ function Thread({ conversationId, businessId }: { conversationId: string; busine
                   ) : null}
                   {m.metadata?.routing ? (
                     <p className="mt-2 text-[0.7rem] text-muted-foreground">
-                      Routed as “{m.metadata.routing.intent}” · {m.metadata.routing.executed_modules?.length ? `ran ${m.metadata.routing.executed_modules.map((k: string) => MODULE_LABELS[k] ?? k).join(" + ")}` : "answered from saved data"}
+                      Routed as “{m.metadata.routing.intent}” ·{" "}
+                      {m.metadata.routing.executed_modules?.length
+                        ? `ran ${m.metadata.routing.executed_modules.map((k: string) => MODULE_LABELS[k] ?? k).join(" + ")}`
+                        : m.metadata.fallback
+                          ? "provider fallback"
+                          : m.metadata.used_saved_data
+                            ? "answered from saved data"
+                            : m.metadata.llm?.model
+                              ? `answered by ${m.metadata.llm.model}`
+                              : "direct response"}
+                      {m.metadata.response_language ? ` · ${m.metadata.response_language}` : ""}
+                      {m.metadata.latency_ms ? ` · ${m.metadata.latency_ms} ms` : ""}
                     </p>
                   ) : null}
                   <AssistantActions message={m} businessId={businessId} />
+                  <div className="mt-2">
+                    <ReadAloudButton
+                      text={m.content}
+                      autoTranslate={!m.metadata?.native_rendered}
+                      businessId={businessId}
+                      size="sm"
+                      variant="ghost"
+                      sectionKey="chat"
+                    />
+                  </div>
                 </>
               ) : null}
             </div>
@@ -198,6 +268,14 @@ function Thread({ conversationId, businessId }: { conversationId: string; busine
           placeholder="Ask about your plan, costs, licences, market…"
           className="min-h-12 resize-none"
           disabled={send.isPending}
+        />
+        <VoiceInput
+          businessId={businessId}
+          large={voiceMode}
+          onConfirmed={(confirmedText) => {
+            setText(confirmedText);
+            send.mutate(confirmedText);
+          }}
         />
         <Button type="submit" size="icon" aria-label="Send message" disabled={!text.trim() || send.isPending}>
           <Send />

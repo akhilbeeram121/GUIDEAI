@@ -18,7 +18,17 @@ backend/db.sqlite3*
 backend/*.sqlite3*
 backend/staticfiles/
 backend/media/
+backend/media/voice_cache/
 backend/eval_reports/
+*.wav
+*.mp3
+*.webm
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.onnx
 
 # Node / frontend
 node_modules/

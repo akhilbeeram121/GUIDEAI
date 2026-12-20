@@ -557,6 +557,11 @@ export default function Performance() {
                   </div>
                 ) : null}
                 <Callout tone={latest.status === "shown" ? "info" : "warning"}>{latest.reason}</Callout>
+                {latest.mae_method != null && latest.mae_baseline != null ? (
+                  <p className="text-xs text-muted-foreground">
+                    Mean absolute error: method {money(latest.mae_method, currency, { decimals: 2 })} vs baseline {money(latest.mae_baseline, currency, { decimals: 2 })}
+                  </p>
+                ) : null}
                 {latest.backtest.length ? (
                   <div className="overflow-x-auto">
                     <Table>

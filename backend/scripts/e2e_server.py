@@ -30,10 +30,29 @@ ENV = {
     "GUIDAI_WORKER_POLL_SECONDS": "0.3",
     "GUIDAI_ENABLE_SANDBOX_CONNECTOR": "true",
     "GUIDAI_THROTTLE_AUTH": "1000/min",
+    "THROTTLE_AUTH_LOGIN": "1000/min",
+    "THROTTLE_AUTH_REGISTER": "1000/min",
     "GUIDAI_THROTTLE_ANALYSIS": "1000/hour",
+    "THROTTLE_ANALYSIS": "1000/min",
+    "THROTTLE_SEARCH": "1000/min",
+    "THROTTLE_FINANCIAL": "1000/min",
+    "THROTTLE_REPORTS": "1000/min",
+    "THROTTLE_EXPORTS": "1000/min",
+    "THROTTLE_MENTOR": "1000/min",
+    "THROTTLE_ADMIN": "1000/min",
+    "THROTTLE_ADMIN_DASHBOARD": "1000/min",
+    "THROTTLE_ADMIN_USERS": "1000/min",
+    "THROTTLE_ADMIN_MENTORS": "1000/min",
+    "THROTTLE_ADMIN_INVITATIONS": "1000/min",
+    "THROTTLE_ADMIN_AUDIT": "1000/min",
+    "THROTTLE_INVITATION_ACCEPT": "1000/min",
+    "THROTTLE_AUDIT": "1000/min",
     "GUIDAI_THROTTLE_CHAT": "1000/hour",
     "GUIDAI_THROTTLE_IMPORT": "1000/hour",
     "GUIDAI_THROTTLE_EXPORT": "1000/hour",
+    "GUIDAI_THROTTLE_VOICE_STT": "1000/hour",
+    "GUIDAI_THROTTLE_VOICE_TTS": "1000/hour",
+    "GUIDAI_THROTTLE_VOICE_TRANSLATE": "1000/hour",
     "GUIDAI_LOG_LEVEL": "WARNING",
     "PYTHONUNBUFFERED": "1",
 }
@@ -50,6 +69,7 @@ def main() -> int:
             path.unlink()
     manage("migrate", "--noinput", "-v", "0")
     manage("seed_library")
+    manage("seed_demo")
     processes = [
         subprocess.Popen([sys.executable, "manage.py", "runserver", f"127.0.0.1:{PORT}", "--noreload"], cwd=BACKEND, env=ENV),
         subprocess.Popen([sys.executable, "manage.py", "run_worker"], cwd=BACKEND, env=ENV),

@@ -19,12 +19,8 @@ env:
 
 jobs:
   backend:
-    name: Backend (${{ matrix.database }})
+    name: Backend (SQLite)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        database: [sqlite, postgres]
     defaults:
       run:
         working-directory: backend
@@ -36,14 +32,6 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Start PostgreSQL (random password, published on 127.0.0.1 only)
-        if: matrix.database == 'postgres'
-        run: |
-          password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          docker run -d --name guidai-pg -e POSTGRES_DB=guidai -e POSTGRES_USER=guidai -e POSTGRES_PASSWORD="$password" -p 127.0.0.1:5432:5432 postgres:16-alpine
-          for i in $(seq 1 30); do docker exec guidai-pg pg_isready -U guidai -d guidai && break; sleep 2; done
-          echo "DATABASE_URL=postgres://guidai:${password}@127.0.0.1:5432/guidai" >> "$GITHUB_ENV"
       - run: ruff check .
       - name: Migrations are complete
         run: DJANGO_DEBUG=true python manage.py makemigrations --check --dry-run
@@ -51,10 +39,8 @@ jobs:
         run: DJANGO_DEBUG=true python manage.py migrate --noinput && DJANGO_DEBUG=true python manage.py seed_library
       - run: python -m pytest -p no:logging
       - name: Rule-based AI evaluation
-        if: matrix.database == 'sqlite'
         run: DJANGO_DEBUG=true python manage.py run_ai_evals --mode rules
       - name: OpenAPI schema is current
-        if: matrix.database == 'sqlite'
         run: |
           DJANGO_DEBUG=true python manage.py spectacular --file /tmp/openapi.yml
           diff -u ../docs/openapi.yml /tmp/openapi.yml
@@ -118,7 +104,6 @@ jobs:
         run: |
           {
             echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)"
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
             echo "GUIDAI_ENCRYPTION_KEY=$(python3 -c 'import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
           } > .env
       - run: docker compose up -d --build --wait --wait-timeout 300 web worker scheduler

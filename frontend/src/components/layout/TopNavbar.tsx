@@ -139,7 +139,9 @@ export function TopNavbar({ businessId, onOpenMobileMenu }: TopNavbarProps) {
         <Breadcrumbs />
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-        <VoiceStatusIndicator compact />
+        <div className="hidden sm:flex">
+          <VoiceStatusIndicator compact />
+        </div>
         <VoiceModeToggle />
         <LanguageDropdown businessId={businessId} />
         <NotificationBell />

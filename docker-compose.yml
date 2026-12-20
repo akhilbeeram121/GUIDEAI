@@ -1,19 +1,22 @@
-# GuidAI with PostgreSQL, the API, the background worker and the scheduler.
+# GuidAI with SQLite by default (API, background worker and scheduler).
 #
-#   1. Copy .env.example to .env and set DJANGO_SECRET_KEY, GUIDAI_ENCRYPTION_KEY and POSTGRES_PASSWORD.
+#   1. Copy .env.example to .env and set DJANGO_SECRET_KEY and GUIDAI_ENCRYPTION_KEY.
 #   2. docker compose up --build
 #   3. Open http://127.0.0.1:8000
 #
-# Only the web service publishes a port, and only on 127.0.0.1. PostgreSQL is reachable on the
-# compose network alone. For access from another machine put a TLS reverse proxy in front
-# (see DEPLOYMENT.md) instead of widening the published address.
+# Optional PostgreSQL for production: set DATABASE_URL and POSTGRES_PASSWORD in .env and run
+#   docker compose --profile postgres up --build
+#
+# Only the web service publishes a port, and only on 127.0.0.1. For access from another machine
+# put a TLS reverse proxy in front (see DEPLOYMENT.md) instead of widening the published address.
 
 x-app-environment: &app-environment
   DJANGO_DEBUG: "false"
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
   DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
   DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
-  DATABASE_URL: postgres://guidai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/guidai
+  GUIDAI_SQLITE_PATH: ${GUIDAI_SQLITE_PATH:-/data/db.sqlite3}
+  DATABASE_URL: ${DATABASE_URL:-}
   GUIDAI_ENCRYPTION_KEY: ${GUIDAI_ENCRYPTION_KEY:?Set GUIDAI_ENCRYPTION_KEY in .env}
   # Plain HTTP on 127.0.0.1 for local use. Set both to true behind an HTTPS proxy.
   GUIDAI_SECURE_COOKIES: ${GUIDAI_SECURE_COOKIES:-false}
@@ -32,15 +35,18 @@ x-app: &app
   build: .
   image: guidai:local
   environment: *app-environment
+  volumes:
+    - sqlitedata:/data
   restart: unless-stopped
 
 services:
   db:
+    profiles: ["postgres"]
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: guidai
       POSTGRES_USER: guidai
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -56,9 +62,6 @@ services:
     healthcheck:
       disable: true  # no HTTP listener in this service
     restart: "no"
-    depends_on:
-      db:
-        condition: service_healthy
 
   web:
     <<: *app
@@ -87,4 +90,5 @@ services:
         condition: service_completed_successfully
 
 volumes:
+  sqlitedata:
   pgdata:

@@ -161,7 +161,7 @@ export default function Requirements() {
               <select
                 id="compliance-business-type"
                 aria-label="Business type"
-                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+                className="max-w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
                 value={selectedType || compliance.data?.business_type || ""}
                 onChange={(e) => setSelectedType(e.target.value)}
               >
@@ -205,11 +205,11 @@ export default function Requirements() {
                   const progMeta = PROGRESS_BADGE[item.progress.status] ?? PROGRESS_BADGE.not_started;
                   const noteValue = noteDrafts[item.requirement_id] ?? item.progress.notes;
                   return (
-                    <Card key={item.requirement_id} className="p-4" data-compliance-id={item.requirement_id}>
+                    <Card key={item.requirement_id} className="min-w-0 p-4" data-compliance-id={item.requirement_id}>
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                          <h3 className="font-semibold text-navy">{item.name}</h3>
-                          <p className="mt-1 text-sm">{item.reason}</p>
+                        <div className="min-w-0">
+                          <h3 className="break-words font-semibold text-navy">{item.name}</h3>
+                          <p className="mt-1 break-words text-sm">{item.reason}</p>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           <Badge tone={appMeta.tone}>{appMeta.label}</Badge>
@@ -350,8 +350,8 @@ export default function Requirements() {
                       </div>
 
                       <div className="mt-3 flex flex-col gap-1 border-t border-border pt-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                        <a href={item.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                          Official source: {item.source_title} <ExternalLink className="size-3" aria-hidden="true" />
+                        <a href={item.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 max-w-full items-center gap-1 break-words font-medium text-primary hover:underline">
+                          <span className="break-words">Official source: {item.source_title}</span> <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                         </a>
                         <span className="inline-flex items-center gap-1">
                           <CalendarDays className="size-3" aria-hidden="true" /> Verified {date(item.verified_at)}
@@ -384,11 +384,11 @@ export default function Requirements() {
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {compliance.data.support_centres.map((centre) => (
-                <Card key={centre.centre_id} className="p-4" data-centre-id={centre.centre_id}>
+                <Card key={centre.centre_id} className="min-w-0 p-4" data-centre-id={centre.centre_id}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-navy">{centre.name}</p>
-                      <p className="text-xs text-muted-foreground">{centre.address}</p>
+                    <div className="min-w-0">
+                      <p className="break-words font-semibold text-navy">{centre.name}</p>
+                      <p className="break-words text-xs text-muted-foreground">{centre.address}</p>
                     </div>
                     <Badge tone="info">{ORG_TYPE_LABELS[centre.organisation_type] ?? centre.organisation_type}</Badge>
                   </div>
@@ -429,7 +429,7 @@ export default function Requirements() {
         </CardHeader>
         <CardContent className="space-y-4">
           <form
-            className="flex gap-2"
+            className="flex flex-col gap-2 sm:flex-row"
             onSubmit={(e) => {
               e.preventDefault();
               setSubmitted(query.trim());

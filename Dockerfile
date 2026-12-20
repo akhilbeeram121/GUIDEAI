@@ -23,7 +23,9 @@ COPY backend/ ./
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 # Static files for the admin and API docs; DEBUG only affects this build step.
 RUN DJANGO_DEBUG=true python manage.py collectstatic --noinput -v 0 \
-    && useradd --create-home --uid 10001 guidai
+    && useradd --create-home --uid 10001 guidai \
+    && mkdir -p /data \
+    && chown guidai:guidai /data
 USER guidai
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=4)"

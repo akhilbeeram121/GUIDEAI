@@ -25,7 +25,7 @@ def main() -> None:
     print("STATUS:", r.status_code)
     if r.status_code == 200:
         for m in r.json():
-            langs = {l.get("language_id") for l in m.get("languages", [])}
+            langs = {language.get("language_id") for language in m.get("languages", [])}
             mid = m.get("model_id", "")
             if (
                 "te" in langs

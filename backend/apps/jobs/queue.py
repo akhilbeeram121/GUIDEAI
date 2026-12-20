@@ -12,7 +12,6 @@ from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db import close_old_connections
 from django.db.models import F
 from django.utils import timezone
 
@@ -152,7 +151,6 @@ def recover_stale_jobs(stale_after_seconds: int | None = None) -> int:
 def process_available(worker_id: str, limit: int | None = None) -> int:
     processed = 0
     while limit is None or processed < limit:
-        close_old_connections()
         job = claim_next(worker_id)
         if job is None:
             break

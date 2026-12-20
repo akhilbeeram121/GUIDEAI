@@ -24,12 +24,12 @@ from apps.accessibility.exceptions import (
     VoiceDisabledError,
 )
 from apps.accessibility.models import AudioCacheEntry, TranslatedReport
+from apps.accessibility.pretranslated import lookup_pretranslated
 from apps.accessibility.providers import (
     get_stt_provider,
     get_translation_provider,
     get_tts_provider,
 )
-from apps.accessibility.pretranslated import lookup_pretranslated
 from apps.accessibility.providers.base import SpeechSynthesisResult, TranslationResult
 from apps.accessibility.speech_numbers import amount_to_spoken_rupees
 
@@ -64,7 +64,7 @@ def translate_text_cached(*, text: str, source_language: str, target_language: s
                 model="dictionary",
                 preserved_tokens_ok=True,
             )
-    digest = hashlib.sha256(f"{src}|{tgt}|{text}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{src}|{tgt}|{text}".encode()).hexdigest()
     with _TRANSLATION_CACHE_LOCK:
         cached = _TRANSLATION_CACHE.get(digest)
         if cached is not None:

@@ -3,7 +3,6 @@ from __future__ import annotations
 import pytest
 from rest_framework.test import APIClient
 
-from apps.accessibility.exceptions import TranslationProviderUnavailable
 from apps.accessibility.providers import set_test_providers
 from apps.accessibility.providers.base import (
     ProviderHealth,
